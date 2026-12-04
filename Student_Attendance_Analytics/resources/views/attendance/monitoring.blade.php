@@ -19,20 +19,11 @@
             <div class="card-body gap-3">
                 <h2 class="card-title text-base"><i data-lucide="bell-ring" class="size-5 text-primary"></i>
                     {{ trans_choice(':count new answer from the admin|:count new answers from the admin', $newAnswers->count(), ['count' => $newAnswers->count()]) }}</h2>
-                <ul class="divide-base-300 divide-y">
+                <div class="grid gap-3 lg:grid-cols-2">
                     @foreach ($newAnswers as $answer)
-                        @php $session = $answer->record->session; @endphp
-                        <li class="flex flex-wrap items-start gap-x-4 gap-y-1 py-2">
-                            @include('attendance._decision', ['decision' => $answer])
-                            <div class="min-w-0 flex-1">
-                                <div class="font-medium">{{ $km ? $answer->record->student->name_km : $answer->record->student->name_latin }}
-                                    <span class="font-normal opacity-60">· {{ $session->schoolClass->name }} · {{ $km ? $session->subject->name_km : $session->subject->name_en }} · {{ $session->date->translatedFormat('D j M') }} · {{ __('Period') }} {{ $session->period }}</span>
-                                </div>
-                                <div class="text-sm opacity-70">{{ __('You asked') }}: {{ $answer->new_status === 'present' ? __('Present') : __('Absent') }} — "{{ $answer->reason }}"</div>
-                            </div>
-                        </li>
+                        @include('attendance._answer_card', ['answer' => $answer])
                     @endforeach
-                </ul>
+                </div>
             </div>
         </div>
     @endif
@@ -141,7 +132,7 @@
                                             <div class="flex items-center justify-end gap-3">
                                                 {{-- The admin's last answer to a request on this record, with the note --}}
                                                 @if ($record->latestDecision)
-                                                    @include('attendance._decision', ['decision' => $record->latestDecision, 'new' => $newAnswers->contains('id', $record->latestDecision->id)])
+                                                    @include('attendance._decision', ['decision' => $record->latestDecision->setRelation('record', $record), 'new' => $newAnswers->contains('id', $record->latestDecision->id)])
                                                 @endif
                                                 <button class="btn btn-ghost btn-xs" data-form-dialog="correct-form"
                                                     data-action="{{ route('attendance.records.correct', $record) }}" data-method="POST"

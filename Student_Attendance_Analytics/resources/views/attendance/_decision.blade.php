@@ -1,23 +1,32 @@
 {{--
-    The admin's answer to a change request, for the teacher:
+    The admin's answer to a change request, on the teacher's history row:
     @include('attendance._decision', ['decision' => $correction, 'new' => true])
-    Approved (green) or Rejected (red), the admin's note under it; who and when on hover.
+    One line: Approved (green) or Rejected (red), a 💬 icon when there is a reason, and a small "New".
+    Hover shows the reason; a click or tap opens the full answer card in a small window.
 --}}
 @php
     $approved = $decision->status === \App\Models\AttendanceCorrection::APPROVED;
-    $who = $decision->decidedBy?->name ?? __('Admin');
-    $when = $decision->decided_at?->translatedFormat('D j M Y, H:i');
+    $label = $approved ? __('Approved') : __('Rejected');
+    $hint = __("Admin's reason").': '.($decision->decision_note ? '“'.$decision->decision_note.'”' : __('No note'));
 @endphp
-<div class="max-w-xs text-start" title="{{ $approved ? __('Approved by :name', ['name' => $who]) : __('Rejected by :name', ['name' => $who]) }} · {{ $when }}">
-    <div class="flex items-center gap-1.5">
-        <span @class(['badge badge-soft gap-1', 'badge-success' => $approved, 'badge-error' => ! $approved])>
-            <i data-lucide="{{ $approved ? 'circle-check' : 'circle-x' }}" class="size-3.5"></i>{{ $approved ? __('Approved') : __('Rejected') }}
-        </span>
-        @if ($new ?? false)
-            <span class="badge badge-primary badge-sm">{{ __('New') }}</span>
+<button type="button" class="flex cursor-pointer items-center gap-1.5" title="{{ $hint }}" aria-label="{{ $label }}. {{ $hint }}"
+        onclick="this.nextElementSibling.showModal()">
+    <span @class(['badge badge-soft gap-1', 'badge-success' => $approved, 'badge-error' => ! $approved])>
+        <i data-lucide="{{ $approved ? 'circle-check' : 'circle-x' }}" class="size-3.5"></i>{{ $label }}
+        @if ($decision->decision_note)
+            <i data-lucide="message-square-text" class="size-3.5 opacity-80"></i>
         @endif
-    </div>
-    @if ($decision->decision_note)
-        <div class="mt-0.5 text-xs whitespace-normal opacity-70">“{{ $decision->decision_note }}”</div>
+    </span>
+    @if ($new ?? false)
+        <span class="badge badge-primary badge-xs">{{ __('New') }}</span>
     @endif
-</div>
+</button>
+<dialog class="modal">
+    <div class="modal-box max-w-lg p-4 whitespace-normal">
+        @include('attendance._answer_card', ['answer' => $decision])
+        <div class="modal-action mt-3">
+            <form method="dialog"><button class="btn btn-sm">{{ __('Close') }}</button></form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
+</dialog>
