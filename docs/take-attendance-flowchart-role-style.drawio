@@ -1,0 +1,149 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="24.0.0">
+  <diagram id="take-attendance-roles" name="Take attendance (by role)">
+    <mxGraphModel dx="900" dy="1300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flowchart: Take Attendance" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#1F4E79;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="400" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Top -->
+        <mxCell id="start" value="Start" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="230" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="login" value="Log in" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="215" y="115" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="role" value="Determine Role" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="215" y="180" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dAdmin" value="role == Admin" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="210" y="245" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Admin column (centre x = 100) -->
+        <mxCell id="a1" value="Open Take Attendance&lt;br&gt;(all lessons of the school)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="340" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Choose a lesson&lt;br&gt;(any class, today or a past day)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="410" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="Mark Students&lt;br&gt;(Present / Absent + reason)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="480" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="Write Reason&lt;br&gt;(if the lesson is older than 24 h)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="550" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" value="Review &amp;amp; Submit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="620" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" value="Save Attendance&lt;br&gt;+ Audit Log" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="690" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" value="Send Parent Alert&lt;br&gt;(absent 3 days in a row)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="760" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" value="Show Done Page" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="830" width="160" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- Second diamond -->
+        <mxCell id="dTeacher" value="role == Teacher" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="330" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Teacher column (centre x = 330) -->
+        <mxCell id="t1" value="Open Take Attendance&lt;br&gt;(own lessons today)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="430" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="Choose Today's Lesson" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="500" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="dTeaches" value="teaches this&lt;br&gt;class &amp;amp; subject" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="570" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dOpen" value="today, or saved&lt;br&gt;less than 24 h ago" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="680" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="Mark Students&lt;br&gt;(Present / Absent + reason)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="790" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="Review &amp;amp; Submit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="860" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="Save Attendance&lt;br&gt;+ Audit Log" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="930" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" value="Send Parent Alert&lt;br&gt;(absent 3 days in a row)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="1000" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="Show Done Page" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="1070" width="160" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- Right side: refusals -->
+        <mxCell id="r1" value="Show &quot;No permission&quot;&lt;br&gt;(403)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="450" y="587" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="Send Correction Request&lt;br&gt;(admin approves / rejects)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="450" y="697" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="Back to Login Page" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="430" width="160" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- End -->
+        <mxCell id="end" value="End" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1170" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows: top -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="start" target="login"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="login" target="role"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="role" target="dAdmin"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="Yes" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dAdmin" target="a1"><mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+        <mxCell id="e5" value="No" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dAdmin" target="dTeacher"><mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- Admin column arrows -->
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a1" target="a2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a2" target="a3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a3" target="a4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a4" target="a5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a5" target="a6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a6" target="a7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a7" target="a8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="a8" target="end"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Teacher -->
+        <mxCell id="et0" value="Yes" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dTeacher" target="t1"><mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+        <mxCell id="et1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t1" target="t2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t2" target="dTeaches"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;" edge="1" parent="1" source="dTeaches" target="dOpen"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et4" value="Yes" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;" edge="1" parent="1" source="dOpen" target="t3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t3" target="t4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t4" target="t5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t5" target="t6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;" edge="1" parent="1" source="t6" target="t7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="et9" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t7" target="end">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="1145" /><mxPoint x="100" y="1145" /></Array></mxGeometry>
+        </mxCell>
+
+        <!-- Refusals -->
+        <mxCell id="er1" value="No" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;" edge="1" parent="1" source="dTeaches" target="r1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="er2" value="No" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;" edge="1" parent="1" source="dOpen" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="er3" value="No" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dTeacher" target="r3"><mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+        <mxCell id="er4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1" target="end">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="640" y="610" /><mxPoint x="640" y="1145" /><mxPoint x="100" y="1145" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2" target="end">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="530" y="1145" /><mxPoint x="100" y="1145" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endSize=6;strokeColor=#000000;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r3" target="end">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="1145" /><mxPoint x="100" y="1145" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
