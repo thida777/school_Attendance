@@ -139,6 +139,19 @@ class LoginAndRolesTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_log_out_asks_first_for_admin_and_teacher(): void
+    {
+        foreach (['admin' => '/dashboard', 'teacher' => '/my-dashboard'] as $role => $page) {
+            $this->actingAs($this->userWithRole($role));
+            foreach ([$page, '/profile'] as $url) {
+                $this->get($url)->assertOk()
+                    ->assertSee('data-logout', false)      // the Log out buttons open the question
+                    ->assertSee('id="confirm-logout"', false)
+                    ->assertSee('Log out?');
+            }
+        }
+    }
+
     public function test_language_switch_shows_khmer_and_is_saved_for_the_user(): void
     {
         $admin = $this->userWithRole('admin');

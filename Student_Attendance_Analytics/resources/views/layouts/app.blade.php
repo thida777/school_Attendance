@@ -38,10 +38,11 @@
                         </summary>
                         <ul class="menu dropdown-content bg-base-100 rounded-box border-base-300 z-10 mt-2 w-48 border p-2 shadow-sm">
                             <li><a href="{{ route('profile') }}"><i data-lucide="circle-user" class="size-4"></i>{{ __('Profile') }}</a></li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
+                            {{-- A line between Profile and Log out, and Log out in red: harder to tap by mistake --}}
+                            <li class="border-base-300 mt-1 border-t pt-1">
+                                <form method="POST" action="{{ route('logout') }}" data-logout>
                                     @csrf
-                                    <button class="flex w-full items-center gap-2"><i data-lucide="log-out" class="size-4"></i>{{ __('Log out') }}</button>
+                                    <button class="text-error flex w-full items-center gap-2"><i data-lucide="log-out" class="size-4"></i>{{ __('Log out') }}</button>
                                 </form>
                             </li>
                         </ul>
@@ -78,6 +79,23 @@
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-error" id="confirm-delete-button" data-default="{{ __('Delete') }}">{{ __('Delete') }}</button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
+    </dialog>
+
+    {{-- Log out asks first (forms with data-logout open this). Cancel, Esc or a click outside keeps you logged in. --}}
+    <dialog id="confirm-logout" class="modal">
+        <div class="modal-box max-w-sm">
+            <div class="bg-warning/15 text-warning mb-4 grid size-12 place-items-center rounded-2xl"><i data-lucide="log-out" class="size-6"></i></div>
+            <h3 class="text-lg font-bold">{{ __('Log out?') }}</h3>
+            <p class="py-2 opacity-75">{{ __('You will need your phone number or email and password to log in again.') }}</p>
+            <div class="modal-action">
+                <form method="dialog"><button class="btn btn-ghost" autofocus>{{ __('Cancel') }}</button></form>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="btn btn-error"><i data-lucide="log-out" class="size-4"></i>{{ __('Log out') }}</button>
                 </form>
             </div>
         </div>

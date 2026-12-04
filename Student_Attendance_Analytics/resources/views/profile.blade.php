@@ -44,7 +44,7 @@
                 <h2 class="mt-2 text-lg font-semibold">{{ $km ? $user->name_km : $user->name }}</h2>
                 <p class="text-sm opacity-60">{{ $user->email ?? trim(chunk_split((string) $user->phone, 3, ' ')) }}</p>
                 <span class="badge badge-soft badge-primary">{{ $user->isAdmin() ? __('Administrator') : __('Teacher') }}</span>
-                <form method="POST" action="{{ route('logout') }}" class="mt-4 w-full">
+                <form method="POST" action="{{ route('logout') }}" class="mt-4 w-full" data-logout>
                     @csrf
                     <button class="btn btn-block"><i data-lucide="log-out" class="size-4"></i>{{ __('Log out') }}</button>
                 </form>

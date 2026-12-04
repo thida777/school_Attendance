@@ -101,6 +101,18 @@ document.addEventListener('click', (e) => {
     document.getElementById('confirm-delete').showModal();
 });
 
+/* ---------- Log out asks first ----------
+   A form with data-logout does not log out at once: it opens the "Log out?" pop-up,
+   whose own Log out button does. Without JavaScript the form still works as before. */
+document.addEventListener('submit', (e) => {
+    if (!e.target.matches('form[data-logout]')) return;
+    const dialog = document.getElementById('confirm-logout');
+    if (!dialog) return;
+    e.preventDefault();
+    e.target.closest('details')?.removeAttribute('open'); // close the user menu behind the pop-up
+    dialog.showModal();
+});
+
 /* ---------- QR codes ----------
    <div data-qr="https://t.me/…"></div> becomes a QR code picture. The QR library loads only on pages that use it. */
 window.drawQr = async (root = document) => {
