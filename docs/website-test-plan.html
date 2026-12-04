@@ -51,9 +51,9 @@
   </div>
   <table class="meta">
     <tr><td>Project</td><td>Student Attendance Analytics System for a high school in Cambodia</td></tr>
-    <tr><td>Part tested</td><td>Laravel website and API v1, version of 23 November 2026 (Days 3–6: school data, attendance, analytics, follow-ups, reports, parent messages, forgot password), the online site <b>https://demohs-attendance.alwaysdata.net</b> and the Android app v1.1 (installation and main flow)</td></tr>
+    <tr><td>Part tested</td><td>Laravel website and API v1, version of 4 December 2026 (school data, attendance, analytics, follow-ups, reports, parent messages, forgot password), the online site <b>https://demohs-attendance.alwaysdata.net</b> and the Android app v1.4 (installation and main flow)</td></tr>
     <tr><td>Roles</td><td>Admin and Teacher (parents receive messages only; students do not log in)</td></tr>
-    <tr><td>Number of test cases</td><td>175 manual test cases in 22 groups, plus 152 automatic tests</td></tr>
+    <tr><td>Number of test cases</td><td>175 manual test cases in 22 groups, plus 153 automatic tests</td></tr>
     <tr><td>Tester</td><td>______________________________________</td></tr>
     <tr><td>Test date</td><td>______________________________________</td></tr>
   </table>
@@ -105,7 +105,7 @@
   <li>Start the server: <code>php artisan serve</code> and open <b>http://127.0.0.1:8000</b> in Chrome.</li>
 </ol>
 <div class="note"><b>Or test the online site</b> (no setup): <b>https://demohs-attendance.alwaysdata.net</b>. It has its own copy of the data, so changes made online do not appear on the computer, and the other way round. The online password is given by the project team; it is not written here because the site is public.</div>
-<div class="note"><b>Telegram (groups S and T).</b> Parent messages and password codes are really sent only when <code>TELEGRAM_BOT_TOKEN</code> is set in <code>.env</code>. Link your own Telegram first: open the school bot, press Start, run <code>php artisan telegram:chats</code>, and put your chat ID on one parent (Parents → Edit) and on Pen Sovann (Teachers → Edit). Without a token, everything works in demo mode.</div>
+<div class="note"><b>Telegram (groups S and T).</b> Parent messages and password codes are really sent only when <code>TELEGRAM_BOT_TOKEN</code> is set in <code>.env</code>. Link your own Telegram first: open the school bot, press Start: the bot answers with your chat ID. Put that ID on one parent (Parents → Edit) and on Pen Sovann (Teachers → Edit). Without a token, everything works in demo mode.</div>
 <div class="note warn"><b>Test on a school day (Monday to Saturday).</b> The timetable has no lessons on Sunday, so the Take Attendance tests in group I need a weekday. Use two browsers (or one normal and one private window) so you can be logged in as admin and as a teacher at the same time.</div>
 
 <h3>2.2 Test accounts (password for all after <code>migrate:fresh --seed</code>: <code>password</code>)</h3>
@@ -126,7 +126,7 @@
 
 <!-- ======================= 3. Automatic tests ======================= -->
 <h2>3. Automatic tests</h2>
-<p>The project contains 152 automatic tests (PHPUnit) in 21 files. They create their own temporary database, so they never change your real data. Run:</p>
+<p>The project contains 153 automatic tests (PHPUnit) in 21 files. They create their own temporary database, so they never change your real data. Run:</p>
 <pre>php artisan test</pre>
 <table>
   <thead><tr><th>Test file</th><th>What it checks</th><th>Tests</th></tr></thead>
@@ -148,13 +148,13 @@
     <tr><td>StudentPhotoTest</td><td>Student photo: small square and private, signed link only, shown on the pages and in the app API, remove and replace, only pictures and only the admin</td><td>5</td></tr>
     <tr><td>ParentInviteTest</td><td>Parents page: Telegram counts and filters, one-time invite link that links the parent, printable invites, the unlink question</td><td>4</td></tr>
     <tr><td>CallsApiTest</td><td>App v1.4: parents asking for a call (homeroom teacher only, Done with a note), QR invite only for parents not on Telegram</td><td>3</td></tr>
-    <tr><td>ForgotPasswordTest</td><td>Telegram code, wrong / old code, 5-try limit, same answer for every account, API, Teachers field</td><td>5</td></tr>
+    <tr><td>ForgotPasswordTest</td><td>Telegram code, wrong / old code, 5-try limit (counted per account, however the phone is typed), same answer for every account, API, Teachers field</td><td>6</td></tr>
     <tr><td>KhmerValidationTest</td><td>Form errors in Khmer on the website and in the API; English stays English</td><td>3</td></tr>
     <tr><td>SchoolSettingsTest</td><td>School name: change, shown on the website, API and messages; rules and roles</td><td>3</td></tr>
     <tr><td>ExampleTest</td><td>The home address answers</td><td>1</td></tr>
   </tbody>
 </table>
-<table class="fill"><tr><td style="width:60%">Expected: <b>Tests: 152 passed</b>. Result: ______ passed, ______ failed</td><td>☐ Pass &nbsp; ☐ Fail</td></tr></table>
+<table class="fill"><tr><td style="width:60%">Expected: <b>Tests: 153 passed</b>. Result: ______ passed, ______ failed</td><td>☐ Pass &nbsp; ☐ Fail</td></tr></table>
 
 <!-- ======================= 4. Test cases ======================= -->
 <h2 class="page-break">4. Manual test cases</h2>
@@ -178,7 +178,7 @@
 <tr><td>B-01</td><td>Switch to Khmer</td><td>Click the language button (ខ្មែរ) in the top bar.</td><td>The sidebar, titles, buttons and table headers change to Khmer. Names show in Khmer first.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>B-02</td><td>Language is remembered</td><td>Log out and log in again with the same account.</td><td>The website opens in the language chosen last time.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>B-03</td><td>Dark theme</td><td>Click the moon button. Reload the page.</td><td>Dark navy colours; text stays easy to read; the choice stays after reload.</td><td>☐ Pass<br>☐ Fail</td></tr>
-<tr><td>B-04</td><td>Error messages in Khmer</td><td>In Khmer, try test C-05 (duplicate student code).</td><td>The page labels are Khmer. Note: some validation sentences may still be English (full Khmer check is planned for Day 6).</td><td>☐ Pass<br>☐ Fail</td></tr>
+<tr><td>B-04</td><td>Error messages in Khmer</td><td>In Khmer, try test C-05 (duplicate student code).</td><td>The page labels and every error message are Khmer, also the small bubble the browser shows for an empty box (e.g. "សូមបញ្ចូល លេខកូដសិស្ស។").</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>B-05</td><td>Pin or unpin the menu</td><td>On a computer, click the pin at the top of the menu. Point at the icons on the left edge, then move the mouse away. Reload. Click the pin again.</td><td>Unpinned: only the slim icon bar stays and the page is wider. Pointing at an icon slides the panel out with that group's links (and a name tip); it closes about half a second after the mouse leaves. The choice stays after reload. Pinned again: both stay open. On a phone the ☰ button works as before.</td><td>☐ Pass<br>☐ Fail</td></tr>
 </tbody></table>
 
@@ -192,7 +192,7 @@
 <tr><td>C-06</td><td>Brothers share one parent</td><td>Add a second student (code <code>S-10A-100</code>) with the same parent phone <code>012 888 999</code>.</td><td>On the Parents page, Chan Dara appears once, with 2 children.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>C-07</td><td>Edit</td><td>Click the pencil of Chan Sophea, set Status to Left school, Save.</td><td>The pop-up opened already filled in. After saving, the row is faded with the "Left school" badge.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>C-08</td><td>Delete without attendance</td><td>Delete Chan Rotha / S-10A-100 → confirm.</td><td>A confirmation asks first. After Delete: "Student deleted."</td><td>☐ Pass<br>☐ Fail</td></tr>
-<tr><td>C-09</td><td>Student with attendance is kept</td><td>After group I, try to delete a student who now has attendance (any student of the lesson you submitted in I-07).</td><td>Red message: the student has attendance records and cannot be deleted; set the student to Inactive instead. The student stays.</td><td>☐ Pass<br>☐ Fail</td></tr>
+<tr><td>C-09</td><td>Student with attendance is kept</td><td>After group I, try to delete a student who now has attendance (any student of the lesson you submitted in I-07).</td><td>Red message: the student has attendance records and cannot be deleted; set the student to Left school instead. The student stays.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>C-10</td><td>Page numbers without reload</td><td>On Students, scroll down and click page 2, then 3, then the browser Back button.</td><td>Only the list changes: the page does not reload or jump to the top. The address bar shows <code>?page=2</code> / <code>?page=3</code>. Back shows page 2 again.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>C-11</td><td>Student photo</td><td>Students → ✏️ Sok Dara → click the big picture → choose a JPG photo → Save. Open the list, Sok Dara's page and Take attendance (10A). Then Edit → Remove photo → Save.</td><td>The photo shows in a big rounded frame in the form, as a small circle in the list and on Take attendance, and big on the student page. The photo link only works from the website or the app (a copied link stops working after a day). After Remove photo: the initials "SD" again.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>C-12</td><td>Student form</td><td>Students → Add student. Choose gender with the buttons and the date of birth with Day / Month / Year. Choose Status "Left school".</td><td>Three parts: Student, Class and status, Parent. Gender is two buttons, the date of birth three boxes (Khmer month names in Khmer). "Left school" shows a short note. The parent part shows "Telegram linked" or "No Telegram yet".</td><td>☐ Pass<br>☐ Fail</td></tr>
@@ -385,7 +385,7 @@ Only use it on test data.</div>
 <tr><td>S-01</td><td>Mode is clear</td><td>As admin, open Parent Messages.</td><td>With a token: green "Telegram is connected…". Without: orange "Demo mode: messages are written and saved here, but not really sent…". Four cards and the message list.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>S-02</td><td>Message parent</td><td>Open the student whose parent is linked to your Telegram → "Message parent". Read the text, then Send.</td><td>The text starts in Khmer, then English, with this month's rate and the homeroom teacher's Khmer name and phone. "Message delivered by Telegram." Your phone receives the same text.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>S-03</td><td>Message + follow-up</td><td>Do S-02 again with "Also add a follow-up" ticked.</td><td>Interventions has a new row "Parent message (Telegram)" with the follow-up date in 2 weeks and the Before rate filled in.</td><td>☐ Pass<br>☐ Fail</td></tr>
-<tr><td>S-04</td><td>Automatic alert</td><td>On a school day, take attendance for a student who was absent the 2 previous school days and mark them absent. Then mark them absent in a second lesson the same day.</td><td>Parent Messages shows one "Absence alert" sent by "System" ("… absent 3 school days in a row"). The second lesson does not send another one.</td><td>☐ Pass<br>☐ Fail</td></tr>
+<tr><td>S-04</td><td>Automatic alert</td><td>A day counts only when the student was absent in <b>every</b> lesson recorded that day; days with no lessons are skipped. Choose a student whose class has no lessons recorded on the 2 school days before today (e.g. Chheang Visal, 12B). As admin: Take Attendance → Other class or date → that class, day −2, Period 1 → mark the student Absent → Submit; repeat for day −1; then the same for <b>today</b>. Then mark them absent in a second lesson today.</td><td>Days −2 and −1: no message (past days never send one). Today: Parent Messages shows one "Absence alert" sent by "System" ("… absent 3 school days in a row"), delivered by Telegram, or "Demo (not sent)" if the parent has no Telegram. The second lesson does not send another one.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>S-05</td><td>Failed and Resend</td><td>Put a wrong chat ID (e.g. 123) on a parent, message them, then put the right ID back and click Resend.</td><td>First: red "Failed" with Telegram's reason. After Resend: "Delivered". The teacher's attendance is never blocked by a message problem.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>S-06</td><td>Filters and log</td><td>Filter by Delivered, Demo, Failed; by type; search a name. Click a message.</td><td>The list follows the filters. The full text opens under the line.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>S-07</td><td>Teachers cannot open it</td><td>As Pen Sovann, type /messages.</td><td>"No permission" page (403).</td><td>☐ Pass<br>☐ Fail</td></tr>
@@ -418,7 +418,7 @@ Only use it on test data.</div>
 <tr><td>U-05</td><td>Same data everywhere</td><td>Mark a lesson in the app. On the website, open Attendance Monitoring.</td><td>The same records appear on the website within seconds.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>U-06</td><td>Language and theme</td><td>In the app, switch to ខ្មែរ and to dark mode.</td><td>All screens change language and colours at once.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>U-07</td><td>Forgot password in the app</td><td>Log out → "Forgot password?" → phone number → Send code.</td><td>Step 2 appears (code + new password). The code arrives on the linked Telegram. (Finish only if you will set the password back.)</td><td>☐ Pass<br>☐ Fail</td></tr>
-<tr><td>U-08</td><td>Update without uninstalling</td><td>With v1.0 installed, install v1.1.</td><td>"Update" instead of "Install"; the app keeps working (same signature).</td><td>☐ Pass<br>☐ Fail</td></tr>
+<tr><td>U-08</td><td>Update without uninstalling</td><td>With an older version installed (e.g. v1.3), install v1.4.</td><td>"Update" instead of "Install"; the app keeps working (same signature).</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>U-09</td><td>App v1.4: photos and words</td><td>Install AttendanceApp-v1.4.apk over the old app. Open Classes → 10A, then Attendance for a lesson.</td><td>Students with a photo show it in the circle (grey when absent). Risk words: Good / Watch / High risk / Critical; a student who left school says "Left school".</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>U-10</td><td>App: parents asking for a call</td><td>A parent of the homeroom class taps 📞 under an absence alert in Telegram (see S-10). Open the app as the homeroom teacher (Pen Sovann for 10A).</td><td>Home shows "Parents asking for a call (1)" with parent, child, class and phone. "Call" opens the phone app with the number. "Done" asks for a short note; then the card disappears and the follow-up on the website has the note.</td><td>☐ Pass<br>☐ Fail</td></tr>
 <tr><td>U-11</td><td>App: Telegram QR</td><td>In the app: Classes → 10A. Look at each parent; tap the QR button of a parent who is not on Telegram.</td><td>"Telegram ✓" or "Not on Telegram yet" under each parent. The QR button shows a big QR code with the 3 steps; the parent can scan it from the teacher's phone (same as G-07).</td><td>☐ Pass<br>☐ Fail</td></tr>
@@ -454,7 +454,7 @@ Only use it on test data.</div>
 <table class="fill">
   <thead><tr><th>Group</th><th style="width:20mm">Cases</th><th style="width:20mm">Passed</th><th style="width:20mm">Failed</th></tr></thead>
   <tbody>
-    <tr><td>3. Automatic tests</td><td>152</td><td></td><td></td></tr>
+    <tr><td>3. Automatic tests</td><td>153</td><td></td><td></td></tr>
     <tr><td>A. Login, logout and roles</td><td>9</td><td></td><td></td></tr>
     <tr><td>B. Language and theme</td><td>5</td><td></td><td></td></tr>
     <tr><td>C. Students</td><td>13</td><td></td><td></td></tr>
