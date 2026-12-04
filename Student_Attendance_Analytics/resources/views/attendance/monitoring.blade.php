@@ -13,6 +13,30 @@
 @endphp
 
 @section('content')
+    {{-- New answers from the admin to this teacher's change requests (shown once, then counted as seen) --}}
+    @if ($newAnswers->isNotEmpty())
+        <div class="card bg-base-100 border-primary/40 border-2">
+            <div class="card-body gap-3">
+                <h2 class="card-title text-base"><i data-lucide="bell-ring" class="size-5 text-primary"></i>
+                    {{ trans_choice(':count new answer from the admin|:count new answers from the admin', $newAnswers->count(), ['count' => $newAnswers->count()]) }}</h2>
+                <ul class="divide-base-300 divide-y">
+                    @foreach ($newAnswers as $answer)
+                        @php $session = $answer->record->session; @endphp
+                        <li class="flex flex-wrap items-start gap-x-4 gap-y-1 py-2">
+                            @include('attendance._decision', ['decision' => $answer])
+                            <div class="min-w-0 flex-1">
+                                <div class="font-medium">{{ $km ? $answer->record->student->name_km : $answer->record->student->name_latin }}
+                                    <span class="font-normal opacity-60">· {{ $session->schoolClass->name }} · {{ $km ? $session->subject->name_km : $session->subject->name_en }} · {{ $session->date->translatedFormat('D j M') }} · {{ __('Period') }} {{ $session->period }}</span>
+                                </div>
+                                <div class="text-sm opacity-70">{{ __('You asked') }}: {{ $answer->new_status === 'present' ? __('Present') : __('Absent') }} — "{{ $answer->reason }}"</div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     {{-- Filters --}}
     <div class="card bg-base-100 border-base-300 border">
         <div class="card-body">
@@ -114,12 +138,18 @@
                                         @if ($record->has_pending_request)
                                             <span class="badge badge-soft badge-warning"><i data-lucide="hourglass" class="size-3.5"></i>{{ __('Request pending') }}</span>
                                         @else
-                                            <button class="btn btn-ghost btn-xs" data-form-dialog="correct-form"
-                                                data-action="{{ route('attendance.records.correct', $record) }}" data-method="POST"
-                                                data-title="{{ $asks ? __('Request a change') : __('Change attendance') }}: {{ $record->student->name_latin }}"
-                                                data-values="{{ json_encode(['new_status' => $other]) }}">
-                                                <i data-lucide="{{ $asks ? 'send' : 'pencil' }}" class="size-4"></i>{{ $asks ? __('Request change') : __('Change') }}
-                                            </button>
+                                            <div class="flex items-center justify-end gap-3">
+                                                {{-- The admin's last answer to a request on this record, with the note --}}
+                                                @if ($record->latestDecision)
+                                                    @include('attendance._decision', ['decision' => $record->latestDecision, 'new' => $newAnswers->contains('id', $record->latestDecision->id)])
+                                                @endif
+                                                <button class="btn btn-ghost btn-xs" data-form-dialog="correct-form"
+                                                    data-action="{{ route('attendance.records.correct', $record) }}" data-method="POST"
+                                                    data-title="{{ $asks ? __('Request a change') : __('Change attendance') }}: {{ $record->student->name_latin }}"
+                                                    data-values="{{ json_encode(['new_status' => $other]) }}">
+                                                    <i data-lucide="{{ $asks ? 'send' : 'pencil' }}" class="size-4"></i>{{ $asks ? __('Request change') : __('Change') }}
+                                                </button>
+                                            </div>
                                         @endif
                                     </td>
                                 </tr>

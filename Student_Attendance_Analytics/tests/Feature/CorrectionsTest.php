@@ -103,7 +103,45 @@ class CorrectionsTest extends TestCase
         $this->assertSame([AttendanceCorrection::APPROVED, $this->admin()->id], [$request->status, $request->decided_by]);
 
         // A decided request cannot be decided again
-        $this->post("/attendance/corrections/{$request->id}/reject")->assertSessionHasErrors('request');
+        $this->post("/attendance/corrections/{$request->id}/reject", ['decision_note' => 'Too late'])->assertSessionHasErrors('request');
+    }
+
+    public function test_rejecting_needs_a_reason_and_approving_takes_an_optional_note(): void
+    {
+        $this->travel(25)->hours();
+        $this->post("/attendance/records/{$this->record()->id}/correct", ['new_status' => 'present', 'reason' => 'Was at the school office']);
+        $request = AttendanceCorrection::sole();
+        $this->actingAs($this->admin());
+
+        $this->post("/attendance/corrections/{$request->id}/reject")->assertSessionHasErrors('decision_note');
+        $this->assertSame(AttendanceCorrection::PENDING, $request->fresh()->status);
+
+        $this->post("/attendance/corrections/{$request->id}/approve", ['decision_note' => 'Medical letter received'])->assertSessionHas('status');
+        $this->assertSame([AttendanceCorrection::APPROVED, 'Medical letter received'], [$request->fresh()->status, $request->fresh()->decision_note]);
+    }
+
+    public function test_the_teacher_sees_the_answer_and_the_note_once_then_the_menu_number_goes(): void
+    {
+        $teacher = $this->slot->teacher;
+        $this->travel(25)->hours();
+        $this->post("/attendance/records/{$this->record()->id}/correct", ['new_status' => 'present', 'reason' => 'Please change']);
+        $request = AttendanceCorrection::sole();
+        $this->actingAs($this->admin())->post("/attendance/corrections/{$request->id}/reject", ['decision_note' => 'No evidence from the parents']);
+
+        // The menu shows a number on any page; the history page shows the answer and the note
+        $this->actingAs($teacher)->get('/profile')->assertOk()->assertSee('title="New answers"', false);
+        $this->get('/attendance/history')->assertOk()
+            ->assertSee('1 new answer from the admin')
+            ->assertSee('Rejected')
+            ->assertSee('No evidence from the parents');
+        $this->assertNotNull($request->fresh()->seen_at);
+
+        // Seen: the number and the box go, the answer stays on the row
+        $this->get('/profile')->assertOk()->assertDontSee('title="New answers"', false);
+        $this->get('/attendance/history')->assertOk()
+            ->assertDontSee('new answer from the admin')
+            ->assertSee('Rejected')
+            ->assertSee('No evidence from the parents');
     }
 
     public function test_the_admin_rejects_a_request_and_the_record_stays(): void

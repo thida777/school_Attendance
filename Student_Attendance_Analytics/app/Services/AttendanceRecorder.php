@@ -254,17 +254,18 @@ class AttendanceRecorder
         ]);
     }
 
-    public function approve(User $admin, AttendanceCorrection $request): void
+    public function approve(User $admin, AttendanceCorrection $request, ?string $note = null): void
     {
         $this->ensurePending($request);
 
-        DB::transaction(function () use ($admin, $request) {
+        DB::transaction(function () use ($admin, $request, $note) {
             $record = $request->record;
             $request->update([
                 'old_status' => $record->status, // the status at the moment it really changed
                 'status' => AttendanceCorrection::APPROVED,
                 'decided_by' => $admin->id,
                 'decided_at' => now(),
+                'decision_note' => trim((string) $note) ?: null, // optional words for the teacher
             ]);
             $record->update([
                 'status' => $request->new_status,

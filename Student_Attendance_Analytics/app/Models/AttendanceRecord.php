@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['attendance_session_id', 'student_id', 'status', 'absence_reason', 'note'])]
 class AttendanceRecord extends Model
@@ -28,5 +29,12 @@ class AttendanceRecord extends Model
     public function corrections(): HasMany
     {
         return $this->hasMany(AttendanceCorrection::class);
+    }
+
+    /** The newest request on this record that the admin approved or rejected (shown to the teacher). */
+    public function latestDecision(): HasOne
+    {
+        return $this->hasOne(AttendanceCorrection::class)
+            ->ofMany(['decided_at' => 'max', 'id' => 'max'], fn ($q) => $q->whereIn('status', AttendanceCorrection::DECIDED));
     }
 }

@@ -41,17 +41,19 @@ class CorrectionController extends Controller
         return view('attendance.corrections', compact('requests', 'log', 'filters'));
     }
 
+    /** The note goes to the teacher with the answer: optional when approving, required when rejecting. */
     public function approve(Request $request, AttendanceCorrection $correction): RedirectResponse
     {
-        $this->recorder->approve($request->user(), $correction);
+        $data = $request->validate(['decision_note' => ['nullable', 'string', 'max:255']], [], ['decision_note' => __('Note to the teacher')]);
+        $this->recorder->approve($request->user(), $correction, $data['decision_note'] ?? null);
 
         return back()->with('status', __('Request approved. The attendance record was changed.'));
     }
 
     public function reject(Request $request, AttendanceCorrection $correction): RedirectResponse
     {
-        $data = $request->validate(['decision_note' => ['nullable', 'string', 'max:255']]);
-        $this->recorder->reject($request->user(), $correction, $data['decision_note'] ?? null);
+        $data = $request->validate(['decision_note' => ['required', 'string', 'max:255']], [], ['decision_note' => __('Reason for the teacher')]);
+        $this->recorder->reject($request->user(), $correction, $data['decision_note']);
 
         return back()->with('status', __('Request rejected. The record was kept as it was.'));
     }
@@ -107,7 +109,8 @@ class CorrectionController extends Controller
                         'detail' => $session->date->translatedFormat('D j M').($decided ? ' · '.__('asked by :name', ['name' => $c->changedBy?->name]) : ''),
                         'old' => $c->old_status,
                         'new' => $c->new_status,
-                        'reason' => $c->status === AttendanceCorrection::REJECTED && $c->decision_note ? $c->decision_note : $c->reason,
+                        // An answered request shows the admin's note (approved or rejected), otherwise the teacher's reason
+                        'reason' => $decided && $c->decision_note ? $c->decision_note : $c->reason,
                     ]);
                 });
         }

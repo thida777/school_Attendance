@@ -58,10 +58,10 @@
                                         <div class="text-xs opacity-60">{{ $item->created_at->translatedFormat('D j M Y, H:i') }}</div>
                                     </td>
                                     <td class="text-right whitespace-nowrap">
-                                        <form method="POST" action="{{ route('attendance.corrections.approve', $item) }}" class="inline">
-                                            @csrf
-                                            <button class="btn btn-sm btn-success"><i data-lucide="check" class="size-4"></i>{{ __('Approve') }}</button>
-                                        </form>
+                                        <button class="btn btn-sm btn-success" data-form-dialog="approve-form" data-action="{{ route('attendance.corrections.approve', $item) }}" data-method="POST"
+                                            data-title="{{ __('Approve request') }}: {{ $item->record->student->name_latin }}">
+                                            <i data-lucide="check" class="size-4"></i>{{ __('Approve') }}
+                                        </button>
                                         <button class="btn btn-sm" data-form-dialog="reject-form" data-action="{{ route('attendance.corrections.reject', $item) }}" data-method="POST"
                                             data-title="{{ __('Reject request') }}: {{ $item->record->student->name_latin }}">
                                             <i data-lucide="x" class="size-4"></i>{{ __('Reject') }}
@@ -127,18 +127,39 @@
         </div>
     </div>
 
-    {{-- Reject with an optional note --}}
-    <dialog id="reject-form" class="modal">
+    {{-- The teacher sees the answer and these words on their Attendance History --}}
+    <dialog id="approve-form" class="modal" @if ($errors->any() && old('_modal') === 'approve-form') data-reopen @endif>
         <div class="modal-box max-w-md">
-            <h3 class="text-lg font-semibold" data-dialog-title>{{ __('Reject request') }}</h3>
-            <form method="POST" class="mt-2" data-dialog-form>
+            <h3 class="text-lg font-semibold" data-dialog-title>{{ old('_title', __('Approve request')) }}</h3>
+            <form method="POST" action="{{ old('_action') }}" class="mt-2" data-dialog-form>
                 @csrf
                 <input type="hidden" name="_method" value="POST">
-                <input type="hidden" name="_action">
-                <input type="hidden" name="_title">
-                <input type="hidden" name="_modal" value="reject-form">
+                <input type="hidden" name="_action" value="{{ old('_action') }}">
+                <input type="hidden" name="_title" value="{{ old('_title') }}">
+                <input type="hidden" name="_modal" value="approve-form">
                 @include('partials.field', ['name' => 'decision_note', 'label' => __('Note to the teacher'), 'required' => false,
-                    'placeholder' => __('e.g. No evidence; record kept as Absent')])
+                    'placeholder' => __('e.g. Medical letter received'), 'hint' => __('The teacher sees this with the answer.')])
+                <div class="modal-action">
+                    <button type="button" class="btn" onclick="this.closest('dialog').close()">{{ __('Cancel') }}</button>
+                    <button class="btn btn-success"><i data-lucide="check" class="size-4"></i>{{ __('Approve') }}</button>
+                </div>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
+    </dialog>
+
+    {{-- Reject: the reason is required, so the teacher knows why --}}
+    <dialog id="reject-form" class="modal" @if ($errors->any() && old('_modal') === 'reject-form') data-reopen @endif>
+        <div class="modal-box max-w-md">
+            <h3 class="text-lg font-semibold" data-dialog-title>{{ old('_title', __('Reject request')) }}</h3>
+            <form method="POST" action="{{ old('_action') }}" class="mt-2" data-dialog-form>
+                @csrf
+                <input type="hidden" name="_method" value="POST">
+                <input type="hidden" name="_action" value="{{ old('_action') }}">
+                <input type="hidden" name="_title" value="{{ old('_title') }}">
+                <input type="hidden" name="_modal" value="reject-form">
+                @include('partials.field', ['name' => 'decision_note', 'label' => __('Reason for the teacher'),
+                    'placeholder' => __('e.g. No evidence; record kept as Absent'), 'hint' => __('The teacher sees this with the answer.')])
                 <div class="modal-action">
                     <button type="button" class="btn" onclick="this.closest('dialog').close()">{{ __('Cancel') }}</button>
                     <button class="btn btn-error">{{ __('Reject') }}</button>

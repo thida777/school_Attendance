@@ -51,11 +51,24 @@ class MonitoringController extends Controller
         $records = $query
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('attendance_records.status', $status))
             ->select('attendance_records.*')
-            ->with(['student', 'session.schoolClass', 'session.subject', 'session.teacher'])
+            ->with(['student', 'session.schoolClass', 'session.subject', 'session.teacher', 'latestDecision.decidedBy'])
             ->withExists(['corrections as has_pending_request' => fn ($q) => $q->where('status', AttendanceCorrection::PENDING)])
             ->orderByDesc('attendance_sessions.date')->orderByDesc('attendance_sessions.period')->orderBy('students.name_latin')
             ->paginate(25)
             ->withQueryString();
+
+        // The admin's answers this teacher has not seen yet: marked "New" on this visit, then counted as seen
+        // (so the number on the menu goes away once the teacher has opened this page)
+        // They are also listed in a box at the top, because their rows may be on another page of the list.
+        $newAnswers = collect();
+        if ($user->isTeacher()) {
+            $newAnswers = AttendanceCorrection::unseenAnswersFor($user)
+                ->with(['record.student', 'record.session.schoolClass', 'record.session.subject', 'decidedBy'])
+                ->orderByDesc('decided_at')->get();
+            if ($newAnswers->isNotEmpty()) {
+                AttendanceCorrection::whereIn('id', $newAnswers->pluck('id'))->update(['seen_at' => now()]);
+            }
+        }
 
         // A teacher only filters by their own classes and subjects
         $assignments = $user->isTeacher() ? $user->teachingAssignments()->get() : null;
@@ -68,6 +81,7 @@ class MonitoringController extends Controller
             'classes' => SchoolClass::when($assignments, fn ($q) => $q->whereIn('id', $assignments->pluck('school_class_id')))->orderBy('name')->get(),
             'subjects' => Subject::when($assignments, fn ($q) => $q->whereIn('id', $assignments->pluck('subject_id')))->orderBy('name_en')->get(),
             'recorder' => $this->recorder,
+            'newAnswers' => $newAnswers,
         ]);
     }
 

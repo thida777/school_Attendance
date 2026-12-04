@@ -769,5 +769,17 @@
     "Choose at least one class to copy to.": "សូមជ្រើសរើសថ្នាក់យ៉ាងហោចណាស់មួយ ដើម្បីចម្លងទៅ។",
     ":count assignment added to :classes class.|:count assignments added to :classes classes.": "បានបន្ថែមការចាត់តាំង :count ទៅថ្នាក់ :classes។",
     "Called the parent on :date (teacher app).": "បានទូរស័ព្ទទៅអាណាព្យាបាលនៅថ្ងៃ :date (កម្មវិធីគ្រូ)។",
-    "Saved. The follow-up stays open on the website to measure attendance.": "បានរក្សាទុក។ ការតាមដាននៅតែបើកនៅលើគេហទំព័រ ដើម្បីវាស់វត្តមាន។"
+    "Saved. The follow-up stays open on the website to measure attendance.": "បានរក្សាទុក។ ការតាមដាននៅតែបើកនៅលើគេហទំព័រ ដើម្បីវាស់វត្តមាន។",
+    "Approve request": "អនុម័តសំណើ",
+    "Reason for the teacher": "មូលហេតុសម្រាប់គ្រូ",
+    "e.g. Medical letter received": "ឧ. បានទទួលលិខិតពេទ្យ",
+    "The teacher sees this with the answer.": "គ្រូនឹងឃើញអត្ថបទនេះជាមួយចម្លើយ។",
+    ":count new answer from the admin|:count new answers from the admin": "ចម្លើយថ្មី :count ពីអ្នកគ្រប់គ្រង|ចម្លើយថ្មី :count ពីអ្នកគ្រប់គ្រង",
+    "You asked": "អ្នកបានស្នើ",
+    "Approved by :name": "អនុម័តដោយ :name",
+    "Rejected by :name": "បដិសេធដោយ :name",
+    "Approved": "បានអនុម័ត",
+    "Rejected": "បានបដិសេធ",
+    "New": "ថ្មី",
+    "New answers": "ចម្លើយថ្មី"
 }

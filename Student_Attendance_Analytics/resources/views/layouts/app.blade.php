@@ -4,6 +4,9 @@
     $user = auth()->user();
     $menu = config('navigation.'.$user->role, []);
     $otherLocale = app()->getLocale() === 'km' ? 'en' : 'km';
+    // Teacher: answers from the admin not seen yet → a number next to Attendance History
+    $unseenAnswers = $user->isTeacher() ? \App\Models\AttendanceCorrection::unseenAnswersFor($user)->count() : 0;
+    $badgeRoute = 'attendance.monitoring';
 @endphp
 
 @section('body')
@@ -135,6 +138,9 @@
                    data-group="{{ $i }}" data-tip="{{ __($group) }}" aria-label="{{ __($group) }}"
                    @if ($i === $currentGroup) aria-current="true" @endif>
                     <i data-lucide="{{ $groupIcons[$group] ?? 'folder' }}" class="size-6"></i>
+                    @if ($unseenAnswers && collect($menu[$group])->contains('route', $badgeRoute))
+                        <span class="bg-error absolute top-1.5 right-1.5 size-2.5 rounded-full" aria-label="{{ __('New answers') }}"></span>
+                    @endif
                 </a>
             @endforeach
         </nav>
@@ -164,6 +170,9 @@
                             <a href="{{ route($item['route']) }}" @class(['menu-active' => request()->routeIs($item['route'])])>
                                 <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
                                 <span>{{ __($item['label']) }}</span>
+                                @if ($unseenAnswers && $item['route'] === $badgeRoute)
+                                    <span class="badge badge-error badge-sm ms-auto" title="{{ __('New answers') }}">{{ $unseenAnswers }}</span>
+                                @endif
                             </a>
                         </li>
                     @endforeach
