@@ -870,9 +870,11 @@ a.pager-item:hover {
   position: sticky;
   top: 0;
   z-index: 2;
-  min-width: 8.5rem;
-  max-width: 10rem;
-  padding: 0.6rem 0.5rem;
+  /* Narrow columns: the 8 subjects of a grade fit without scrolling sideways */
+  width: 4.5rem;
+  min-width: 4rem;
+  max-width: 5.5rem;
+  padding: 0.55rem 0.35rem;
   text-align: start;
   background-color: var(--color-base-200);
 }
@@ -882,7 +884,7 @@ a.pager-item:hover {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 6.5rem;
+  min-width: 5.5rem;
   background-color: var(--color-base-100);
   text-align: start;
 }
@@ -890,16 +892,18 @@ a.pager-item:hover {
   z-index: 3;
   background-color: var(--color-base-200);
 }
+/* A box: the teacher's picture above a short name (full name in the tooltip) */
 .assign-grid .cell {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.2rem;
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.45rem;
+  min-height: 3.4rem;
+  padding: 0.3rem 0.25rem;
+  text-align: center;
   border-radius: 0.75rem;
   border: 1px solid transparent;
-  text-align: start;
   transition: background-color 0.15s, opacity 0.15s, border-color 0.15s;
 }
 .assign-grid .cell:hover {

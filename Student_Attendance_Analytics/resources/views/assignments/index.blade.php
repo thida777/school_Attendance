@@ -8,6 +8,13 @@
     $copyOpen = $errors->any() && old('_modal') === 'copy-form';
     $subjectName = fn ($s) => $km ? $s->name_km : $s->name_en;
     $teacherName = fn ($t) => $km && $t->name_km ? $t->name_km : $t->name;
+    // Short name for the small grid boxes: "Tep Mony" → "Tep M.", Khmer → first word. The full name is in the tooltip.
+    $shortName = function ($t) use ($km) {
+        $parts = preg_split('/\s+/u', trim($km && $t->name_km ? $t->name_km : $t->name));
+        return $km || count($parts) < 2 ? $parts[0] : $parts[0].' '.mb_substr($parts[1], 0, 1).'.';
+    };
+    // One colour per teacher (same in the grid and in the load list), so the eye sees who teaches what
+    $teacherTone = fn ($t) => 'av-'.($t->id % 8);
     $tabUrl = fn ($g) => route('assignments.index', array_filter(['view' => $view === 'table' ? 'table' : null, 'grade' => $g]));
     $overloaded = $loads->where('state', 'over')->count();
 @endphp
@@ -51,7 +58,7 @@
                     <button type="button" @class(['load-item', 'is-problem' => $load['state'] !== 'ok'])
                         data-load-teacher="{{ $load['teacher']->id }}" data-search="{{ mb_strtolower($load['teacher']->name.' '.$load['teacher']->name_km) }}"
                         title="{{ __('Show this teacher\'s classes in the grid') }}">
-                        @include('partials.avatar', ['person' => $load['teacher'], 'size' => 'w-9', 'tone' => 'bg-primary/15 text-primary'])
+                        @include('partials.avatar', ['person' => $load['teacher'], 'size' => 'w-9', 'tone' => $teacherTone($load['teacher'])])
                         <span class="min-w-0 flex-1 text-start">
                             <span class="flex items-center justify-between gap-2">
                                 <span class="truncate font-medium">{{ $teacherName($load['teacher']) }}</span>
@@ -85,7 +92,14 @@
                     @foreach ($gradeInfo as $g => $info)
                         <a role="tab" href="{{ $tabUrl($g) }}" @class(['tab gap-1.5', 'tab-active' => $grade === $g]) aria-selected="{{ $grade === $g ? 'true' : 'false' }}">
                             {{ __('Grade :grade', ['grade' => $g]) }}
-                            <span class="badge badge-sm badge-ghost">{{ $info['classes']->count() }}</span>
+                            @if ($info['missing'])
+                                <span class="badge badge-sm badge-ghost">{{ $info['classes']->count() }}</span>
+                            @else
+                                {{-- Worked out from the data: every class of the grade has a teacher for every subject --}}
+                                <span class="badge badge-sm badge-soft badge-success gap-0.5" title="{{ __('Every class has a teacher for every subject') }}">
+                                    {{ $info['classes']->count() }}<i data-lucide="check" class="size-3"></i>
+                                </span>
+                            @endif
                             @if ($info['missing'])
                                 <span class="badge badge-sm badge-warning gap-0.5" title="{{ __('Subjects without a teacher') }}"><i data-lucide="triangle-alert" class="size-3"></i>{{ $info['missing'] }}</span>
                             @endif
@@ -146,8 +160,8 @@
                                                         data-form-dialog="assignment-form" data-action="{{ route('assignments.update', $a) }}" data-method="PUT"
                                                         data-title="{{ __('Edit assignment') }}"
                                                         data-values="{{ json_encode($a->only(['school_class_id', 'subject_id', 'teacher_id'])) }}">
-                                                        @include('partials.avatar', ['person' => $a->teacher, 'size' => 'w-7', 'text' => 'text-[10px]', 'tone' => 'bg-primary/15 text-primary'])
-                                                        <span class="truncate text-xs">{{ $teacherName($a->teacher) }}</span>
+                                                        @include('partials.avatar', ['person' => $a->teacher, 'size' => 'w-7', 'text' => 'text-[10px]', 'tone' => $teacherTone($a->teacher)])
+                                                        <span class="w-full truncate text-[11px] leading-tight">{{ $shortName($a->teacher) }}</span>
                                                     </button>
                                                 @else
                                                     <button type="button" class="cell is-missing"

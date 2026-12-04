@@ -750,6 +750,7 @@
     ":count class|:count classes": ":count ថ្នាក់",
     "Every teacher is within :max hours a week.": "គ្រូទាំងអស់បង្រៀនមិនលើស :max ម៉ោងក្នុងមួយសប្តាហ៍ទេ។",
     "Subjects without a teacher": "មុខវិជ្ជាដែលគ្មានគ្រូ",
+    "Every class has a teacher for every subject": "គ្រប់ថ្នាក់មានគ្រូសម្រាប់គ្រប់មុខវិជ្ជា",
     "Grid": "តារាងក្រឡា",
     "Table": "បញ្ជី",
     "No assignments in this grade yet.": "កម្រិតថ្នាក់នេះមិនទាន់មានការចាត់តាំងទេ។",
