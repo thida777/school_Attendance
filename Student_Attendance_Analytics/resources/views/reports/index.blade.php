@@ -104,7 +104,7 @@
                     <div class="stat-figure" style="--chip: var(--color-error)"><i data-lucide="user-x"></i></div>
                     <div class="stat-title">{{ __('Total absences') }}</div>
                     <div class="stat-value">{{ number_format($report->absent) }}</div>
-                    <div class="stat-desc">{{ __(':count per student', ['count' => $report->studentsWithRecords ? round($report->absent / $report->studentsWithRecords, 1) : 0]) }}</div>
+                    <div class="stat-desc">{{ __(':count per student', ['count' => $report->studentsWithRecords ? round($report->absent / $report->studentsWithRecords, 1) : 0]) }}@if ($report->permission) · <span class="text-warning">{{ __('+ :count with permission', ['count' => number_format($report->permission)]) }}</span>@endif</div>
                 </div>
             </div>
             <div class="stats bg-base-100 border-base-300 border">
@@ -187,7 +187,7 @@
                         @endif
                     </table>
                 </div>
-                <p class="text-xs opacity-60">{{ __('Rate = present ÷ all records (present + absent). At risk = High or Critical today.') }}</p>
+                <p class="text-xs opacity-60">{{ __('Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.') }}</p>
             </div>
         </div>
     @endif

@@ -145,6 +145,9 @@
                         <div class="text-error flex items-center gap-1 text-sm font-semibold"><i data-lucide="x" class="size-4"></i>{{ __('Absent') }}</div>
                         <div class="text-2xl font-bold">{{ $risk->absent }}</div>
                         <div class="text-xs opacity-60">{{ __('of :total lessons', ['total' => $risk->total]) }}</div>
+                        @if ($risk->permission > 0)
+                            <div class="text-warning mt-1 flex items-center gap-1 text-xs font-semibold"><i data-lucide="file-text" class="size-3.5"></i>{{ __('+ :count with permission', ['count' => $risk->permission]) }}</div>
+                        @endif
                     </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between">
@@ -272,13 +275,9 @@
                                     <td>{{ $km ? $record->session->subject->name_km : $record->session->subject->name_en }}</td>
                                     <td>{{ $record->session->teacher->name }}</td>
                                     <td>
-                                        @if ($record->status === 'absent')
-                                            <span class="badge badge-soft badge-error"><i data-lucide="x" class="size-3.5"></i>{{ __('Absent') }}</span>
-                                        @else
-                                            <span class="badge badge-soft badge-success"><i data-lucide="check" class="size-3.5"></i>{{ __('Present') }}</span>
-                                        @endif
+                                        @include('partials.attendance-status', ['status' => $record->status])
                                     </td>
-                                    <td>{{ $record->status === 'absent' ? $reasonLabels[$record->absence_reason ?? 'not_given'] : '—' }}</td>
+                                    <td>{{ $record->status !== 'present' ? $reasonLabels[$record->absence_reason ?? 'not_given'] : '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

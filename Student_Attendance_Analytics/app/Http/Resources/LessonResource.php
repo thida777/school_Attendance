@@ -24,7 +24,8 @@ class LessonResource extends JsonResource
             'session' => $session ? [
                 'id' => $session->id,
                 'present' => $session->present_count,
-                'absent' => $session->records_count - $session->present_count,
+                'absent' => $session->records_count - $session->present_count - ($session->permission_count ?? 0),
+                'permission' => $session->permission_count ?? 0,
             ] : null,
         ];
     }

@@ -7,6 +7,15 @@ public class Student {
 
     public static final String PRESENT = "present";
     public static final String ABSENT = "absent";
+    /** Away with the school's permission (ច្បាប់): a missed lesson, but no alert to the parents. */
+    public static final String PERMISSION = "permission";
+
+    /** The text of a status: Present / Absent / Permission. */
+    public static int statusLabel(String status) {
+        if (ABSENT.equals(status)) return com.school.attendance.R.string.absent;
+        if (PERMISSION.equals(status)) return com.school.attendance.R.string.permission;
+        return com.school.attendance.R.string.present;
+    }
 
     private int id;
 

@@ -133,7 +133,7 @@ class ParentMessenger
         $month = $student->attendanceRecords()
             ->whereHas('session', fn ($q) => $q->whereDate('date', '>=', today()->startOfMonth()->toDateString()))
             ->get(['status']);
-        $absent = $month->where('status', 'absent')->count();
+        $absent = $month->where('status', '!=', 'present')->count(); // missed: absent or with permission
         $rate = Risk::rate($month->count() - $absent, $month->count()) ?? '—';
 
         return 'សួស្តី '.($guardian->name_km ?: $guardian->name)."!\n"

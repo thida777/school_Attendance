@@ -119,6 +119,7 @@ class AttendanceController extends Controller
             'session' => $session,
             'present' => $session->records->where('status', 'present')->count(),
             'absent' => $absent,
+            'permission' => $session->records->where('status', 'permission')->sortBy('student.name_latin'),
             'next' => $next,
             'canEdit' => $user->isAdmin() || $this->recorder->isOpen($session),
         ]);

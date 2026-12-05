@@ -90,8 +90,8 @@ class ReportsAndTeacherDetailsTest extends TestCase
 
         $row = collect($lines)->firstWhere(0, $this->student->student_code);
         $this->assertSame($this->student->name_km, $row[2]);
-        $this->assertSame(['17', '14', '3'], [$row[4], $row[5], $row[6]]); // lessons, present, absent
-        $this->assertSame(['2', '0', '0', '0', '1'], array_slice($row, 8, 5)); // sick, family, school, other, no reason
+        $this->assertSame(['17', '14', '3', '0'], [$row[4], $row[5], $row[6], $row[7]]); // lessons, present, absent, permission
+        $this->assertSame(['2', '0', '0', '0', '1'], array_slice($row, 9, 5)); // sick, family, school, other, no reason
     }
 
     public function test_the_printable_report_is_ready_to_save_as_pdf(): void

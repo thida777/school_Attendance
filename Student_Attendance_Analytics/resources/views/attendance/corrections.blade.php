@@ -8,9 +8,11 @@
         'submitted' => __('Submitted'), 'corrected' => __('Corrected'),
         'approved' => __('Request approved'), 'rejected' => __('Request rejected'),
     ];
-    $badge = fn ($status) => $status === 'present'
-        ? '<span class="badge badge-soft badge-success">'.e(__('Present')).'</span>'
-        : '<span class="badge badge-soft badge-error">'.e(__('Absent')).'</span>';
+    $badge = fn ($status) => match ($status) {
+        'present' => '<span class="badge badge-soft badge-success">'.e(__('Present')).'</span>',
+        'permission' => '<span class="badge badge-soft badge-warning">'.e(__('Permission')).'</span>',
+        default => '<span class="badge badge-soft badge-error">'.e(__('Absent')).'</span>',
+    };
 @endphp
 
 @section('content')

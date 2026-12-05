@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A student row marked Permission (ច្បាប់): soft amber, with a ripple when tapped -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22E0A83A">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/warning_soft" />
+        </shape>
+    </item>
+</ripple>

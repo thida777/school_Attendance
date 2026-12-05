@@ -89,8 +89,9 @@ class AttendanceController extends Controller
         return response()->json([
             'message' => __('Attendance submitted'),
             'session_id' => $session->id,
-            'present' => $session->records->count() - $absent->count(),
+            'present' => $session->records->where('status', 'present')->count(),
             'absent' => $absent->count(),
+            'permission' => $session->records->where('status', 'permission')->count(),
             'absent_students' => $absent->map(fn ($r) => [
                 'id' => $r->student->id,
                 'name_latin' => $r->student->name_latin,

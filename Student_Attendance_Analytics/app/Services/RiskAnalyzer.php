@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Works out the risk of each student from the attendance records (Plan v2.0 rules, see App\Support\Risk).
  *
- *  - Rate:             present ÷ all records
+ *  - Rate:             present ÷ all records (Absent and Permission both count as missed)
  *  - Days in a row:    the latest school days on which the student missed every recorded lesson
- *                      (a day with at least one Present ends the count; days without records are skipped)
+ *                      (a day with a Present or a Permission ends the count; days without records are skipped)
  *  - Trend:            rate of the last 4 weeks minus the rate of the 4 weeks before, in points
  *                      (only when both periods have at least 3 records)
  *  - Unexplained:      school days this month with an absence and no reason (empty or "not_given")
@@ -63,7 +63,9 @@ class RiskAnalyzer
         $total = $records->count();
         $absences = $records->where('status', 'absent');
         $absent = $absences->count();
-        $rate = Risk::rate($total - $absent, $total);
+        $permission = $records->where('status', 'permission')->count();
+        $present = $total - $absent - $permission;
+        $rate = Risk::rate($present, $total); // permission is a missed lesson too, but never "unexplained"
 
         $daysInARow = $this->daysInARow($records);
         $trend = $this->trend($records, $today);
@@ -76,8 +78,9 @@ class RiskAnalyzer
         return new StudentRisk(
             studentId: $studentId,
             total: $total,
-            present: $total - $absent,
+            present: $present,
             absent: $absent,
+            permission: $permission,
             rate: $rate,
             daysInARow: $daysInARow,
             trend: $trend,

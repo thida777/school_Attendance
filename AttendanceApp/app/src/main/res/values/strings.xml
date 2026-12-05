@@ -119,6 +119,10 @@
     <string name="edit">Edit</string>
     <string name="present">Present</string>
     <string name="absent">Absent</string>
+    <string name="permission">Permission</string>
+    <string name="permission_count">📄 %1$d permission</string>
+    <string name="filter_permission">Permission %1$d</string>
+    <string name="summary_bar_permission">%1$d present · %2$d absent · %3$d permission</string>
     <string name="present_count">✓ %1$d present</string>
     <string name="absent_count">✗ %1$d absent</string>
     <string name="search_student">Search name or ID</string>
@@ -126,14 +130,14 @@
     <string name="filter_present">Present %1$d</string>
     <string name="filter_absent">Absent %1$d</string>
     <string name="mark_all_present">Mark all present</string>
-    <string name="mark_hint">Everyone starts as Present. Tap ✗ for each absent student.</string>
+    <string name="mark_hint">Everyone starts as Present. Tap ✗ for absent, 📄 for permission.</string>
     <string name="no_students_found">No students found. Try another name or filter.</string>
     <string name="all_present_bar">✓ All students are present</string>
     <string name="summary_bar">%1$d present · %2$d absent</string>
     <string name="review_submit">Review &amp; submit</string>
     <string name="undo">Undo</string>
     <string name="marked_as">%1$s → %2$s</string>
-    <string name="absent_students">Absent students</string>
+    <string name="absent_students">Absent or with permission</string>
     <string name="reason_optional">The reason is optional. You can add it later.</string>
     <string name="nobody_absent">Nobody is absent today. 🎉</string>
     <string name="reason_not_given">Not given</string>

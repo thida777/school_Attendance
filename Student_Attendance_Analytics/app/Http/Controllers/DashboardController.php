@@ -53,11 +53,12 @@ class DashboardController extends Controller
             'classCount' => SchoolClass::count(),
             'sessionsToday' => AttendanceSession::whereDate('date', $today)->count(),
             'recordedToday' => $recordedToday,
-            // Rate = present / all records (only Present and Absent exist)
+            // Rate = present / all records (Absent and Permission are both missed lessons)
             'rateToday' => $recordedToday > 0
                 ? round(100 * ($todayRecords['present'] ?? 0) / $recordedToday, 1)
                 : null,
             'absentToday' => $todayRecords['absent'] ?? 0,
+            'permissionToday' => $todayRecords['permission'] ?? 0,
         ]);
     }
 
@@ -83,6 +84,7 @@ class DashboardController extends Controller
         $todaySessions = $schedule->pluck('session')->filter();
         $presentToday = $todaySessions->sum('present_count');
         $recordedToday = $todaySessions->sum('records_count');
+        $permissionToday = $todaySessions->sum('permission_count');
 
         // My lessons only: week by week this year, and each class in the last 4 weeks
         $mine = $year ? $stats->records(Carbon::parse($year->start_date), today(), $teacher->id) : collect();
@@ -101,8 +103,9 @@ class DashboardController extends Controller
             'studentCount' => $students->count(),
             'schedule' => $schedule,
             'rateToday' => $recordedToday ? round(100 * $presentToday / $recordedToday, 1) : null,
-            'absentToday' => $recordedToday - $presentToday,
-            'absentWhere' => $todaySessions->filter(fn ($s) => $s->records_count > $s->present_count)
+            'absentToday' => $recordedToday - $presentToday - $permissionToday,
+            'permissionToday' => $permissionToday,
+            'absentWhere' => $todaySessions->filter(fn ($s) => $s->records_count > $s->present_count + $s->permission_count)
                 ->map(fn ($s) => $classes->firstWhere('id', $s->school_class_id)?->name.' P'.$s->period)->join(', '),
             'weekly' => $year ? $stats->weekly($mine, Carbon::parse($year->start_date)) : collect(),
             'byClass' => $stats->groups($recent, $before, 'school_class_id'),

@@ -67,7 +67,7 @@
                 tools:text="S-10A-001" />
         </LinearLayout>
 
-        <!-- ✓ / ✗ -->
+        <!-- ✓ / ✗ / Permission (ច្បាប់) -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -90,6 +90,14 @@
                 android:contentDescription="@string/absent"
                 android:padding="9dp"
                 android:src="@drawable/ic_close" />
+
+            <ImageView
+                android:id="@+id/btnPermission"
+                android:layout_width="46dp"
+                android:layout_height="38dp"
+                android:contentDescription="@string/permission"
+                android:padding="9dp"
+                android:src="@drawable/ic_permission" />
         </LinearLayout>
     </LinearLayout>
 

@@ -12,7 +12,6 @@
 @endphp
 
 @section('content')
-    @include('attendance._steps', ['step' => 4])
 
     {{-- ===== Step 4: done ===== --}}
     <div class="card bg-base-100 border-base-300 mx-auto max-w-lg border">
@@ -23,7 +22,7 @@
                 {{ $session->schoolClass->name }} · {{ $subjectName }} · {{ __('Period') }} {{ $session->period }} · {{ $session->date->translatedFormat('D j M Y') }}
             </p>
 
-            <div class="mt-4 grid w-full grid-cols-2 gap-3">
+            <div @class(['mt-4 grid w-full gap-3', 'grid-cols-3' => $permission->isNotEmpty(), 'grid-cols-2' => $permission->isEmpty()])>
                 <div class="bg-success/10 rounded-box p-4">
                     <div class="text-success flex items-center justify-center gap-1 text-sm font-semibold"><i data-lucide="check" class="size-4"></i>{{ __('Present') }}</div>
                     <div class="text-3xl font-bold">{{ $present }}</div>
@@ -32,12 +31,18 @@
                     <div class="text-error flex items-center justify-center gap-1 text-sm font-semibold"><i data-lucide="x" class="size-4"></i>{{ __('Absent') }}</div>
                     <div class="text-3xl font-bold">{{ $absent->count() }}</div>
                 </div>
+                @if ($permission->isNotEmpty())
+                    <div class="bg-warning/10 rounded-box p-4">
+                        <div class="text-warning flex items-center justify-center gap-1 text-sm font-semibold"><i data-lucide="file-text" class="size-4"></i>{{ __('Permission') }}</div>
+                        <div class="text-3xl font-bold">{{ $permission->count() }}</div>
+                    </div>
+                @endif
             </div>
 
-            @if ($absent->isNotEmpty())
+            @if ($absent->isNotEmpty() || $permission->isNotEmpty())
                 <div class="mt-2 flex flex-wrap justify-center gap-1">
-                    @foreach ($absent as $record)
-                        <span class="badge badge-soft badge-error">
+                    @foreach ($absent->concat($permission) as $record)
+                        <span @class(['badge badge-soft', 'badge-error' => $record->status === 'absent', 'badge-warning' => $record->status === 'permission'])>
                             {{ $km ? $record->student->name_km : $record->student->name_latin }}@isset($reasonLabels[$record->absence_reason]) · {{ $reasonLabels[$record->absence_reason] }}@endisset
                         </span>
                     @endforeach

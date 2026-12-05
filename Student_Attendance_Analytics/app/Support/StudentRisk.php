@@ -13,6 +13,7 @@ class StudentRisk
         public readonly int $total,            // lessons with a record
         public readonly int $present,
         public readonly int $absent,
+        public readonly int $permission,       // lessons missed with permission (ច្បាប់)
         public readonly ?float $rate,          // % present, null before any record
         public readonly int $daysInARow,       // school days absent in a row, up to the latest one
         public readonly ?float $trend,         // points: last 4 weeks minus the 4 weeks before (null = not enough data)

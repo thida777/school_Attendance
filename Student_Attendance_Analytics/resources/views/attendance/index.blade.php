@@ -9,7 +9,6 @@
 @endphp
 
 @section('content')
-    @include('attendance._steps', ['step' => 1])
 
     @if ($errors->any())
         <div role="alert" class="alert alert-warning alert-soft">

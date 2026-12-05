@@ -61,6 +61,7 @@
                         <option value="">{{ __('All statuses') }}</option>
                         <option value="present" data-dot="bg-success" @selected(($filters['status'] ?? '') === 'present')>{{ __('Present') }}</option>
                         <option value="absent" data-dot="bg-error" @selected(($filters['status'] ?? '') === 'absent')>{{ __('Absent') }}</option>
+                        <option value="permission" data-dot="bg-warning" @selected(($filters['status'] ?? '') === 'permission')>{{ __('Permission') }}</option>
                     </select>
                 </fieldset>
                 <fieldset class="fieldset">
@@ -118,10 +119,8 @@
                                     <td class="whitespace-nowrap">{{ $session->date->translatedFormat('D j M Y') }}<div class="text-xs opacity-60">{{ __('Period') }} {{ $session->period }}</div></td>
                                     @unless ($isTeacher)<td>{{ $km ? $session->teacher->name_km : $session->teacher->name }}</td>@endunless
                                     <td class="whitespace-nowrap">
-                                        @if ($record->status === 'present')
-                                            <span class="badge badge-soft badge-success">{{ __('Present') }}</span>
-                                        @else
-                                            <span class="badge badge-soft badge-error">{{ __('Absent') }}</span>
+                                        @include('partials.attendance-status', ['status' => $record->status])
+                                        @if ($record->status !== 'present')
                                             @isset($reasonLabels[$record->absence_reason])<div class="text-xs opacity-60">{{ $reasonLabels[$record->absence_reason] }}</div>@endisset
                                         @endif
                                     </td>
@@ -165,7 +164,7 @@
                 <input type="hidden" name="_title" value="{{ old('_title') }}">
                 <input type="hidden" name="_modal" value="correct-form">
 
-                @include('partials.field', ['name' => 'new_status', 'label' => __('New status'), 'options' => ['present' => __('Present'), 'absent' => __('Absent')]])
+                @include('partials.field', ['name' => 'new_status', 'label' => __('New status'), 'options' => ['present' => __('Present'), 'absent' => __('Absent'), 'permission' => __('Permission')]])
                 @include('partials.field', ['name' => 'reason', 'label' => __('Reason'), 'required' => false, 'markOptional' => false,
                     'placeholder' => __('e.g. The student had a medical letter'),
                     'hint' => $isTeacher

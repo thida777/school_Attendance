@@ -91,15 +91,18 @@ public class HistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         Context c = h.itemView.getContext();
         Student s = r.getStudent();
         boolean absent = r.isAbsent();
+        boolean permission = r.isPermission();
+        boolean away = absent || permission;
+        int awayText = permission ? R.color.warning_text : R.color.absent_text;
 
         h.txtName.setText(s.displayName(khmer));
         h.txtAvatar.setText(s.initials());
-        h.txtAvatar.setBackgroundResource(absent ? R.drawable.bg_avatar_absent : R.drawable.bg_avatar_present);
-        h.txtAvatar.setTextColor(ContextCompat.getColor(c, absent ? R.color.absent_text : R.color.brand));
-        h.txtStatus.setText(absent ? R.string.absent : R.string.present);
-        h.txtStatus.setBackgroundResource(absent ? R.drawable.bg_chip_absent : R.drawable.bg_chip_present);
-        h.txtStatus.setTextColor(ContextCompat.getColor(c, absent ? R.color.absent_text : R.color.present_text));
-        h.txtSub.setText(absent ? Ui.reasonLabel(c, r.getAbsenceReason()) + " · " + s.getStudentCode() : s.getStudentCode());
+        h.txtAvatar.setBackgroundResource(absent ? R.drawable.bg_avatar_absent : permission ? R.drawable.bg_avatar_permission : R.drawable.bg_avatar_present);
+        h.txtAvatar.setTextColor(ContextCompat.getColor(c, away ? awayText : R.color.brand));
+        h.txtStatus.setText(Student.statusLabel(r.getStatus()));
+        h.txtStatus.setBackgroundResource(absent ? R.drawable.bg_chip_absent : permission ? R.drawable.bg_chip_permission : R.drawable.bg_chip_present);
+        h.txtStatus.setTextColor(ContextCompat.getColor(c, away ? awayText : R.color.present_text));
+        h.txtSub.setText(away ? Ui.reasonLabel(c, r.getAbsenceReason()) + " · " + s.getStudentCode() : s.getStudentCode());
 
         if (r.hasPendingRequest()) {
             style(h.btnChange, R.string.request_pending, R.drawable.ic_clock, R.color.warning_soft, R.color.warning_text);

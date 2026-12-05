@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['attendance_session_id', 'student_id', 'status', 'absence_reason', 'note'])]
 class AttendanceRecord extends Model
 {
-    // Only two statuses. An absent student may have an optional reason.
-    public const STATUSES = ['present', 'absent'];
+    // Present, absent, or away with permission (ច្បាប់). A student who is away may have a reason.
+    public const STATUSES = ['present', 'absent', 'permission'];
     public const ABSENCE_REASONS = ['not_given', 'sick', 'family_matter', 'school_activity', 'other'];
 
     public function session(): BelongsTo

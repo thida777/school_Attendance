@@ -79,10 +79,10 @@ public class MarkAttendanceActivity extends AppCompatActivity {
     private Lesson nextLesson;
 
     private View stateBox, stateProgress, stateIcon, btnRetry, pageMark, pageReview, pageDone, stepBar;
-    private TextView stateText, txtTitle, txtRate, txtLesson, txtLessonTime, txtPresentCount, txtAbsentCount;
+    private TextView stateText, txtTitle, txtRate, txtLesson, txtLessonTime, txtPresentCount, txtAbsentCount, txtPermissionCount;
     private TextView txtBottomSummary, txtNoStudents;
     private CircularProgressIndicator ringRate;
-    private MaterialButton btnFilterAll, btnFilterPresent, btnFilterAbsent, btnNextLesson;
+    private MaterialButton btnFilterAll, btnFilterPresent, btnFilterAbsent, btnFilterPermission, btnNextLesson;
     private Button btnSubmit;
     private StudentMarkAdapter adapter;
     private Snackbar undoBar;
@@ -139,11 +139,13 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         txtLessonTime = findViewById(R.id.txtLessonTime);
         txtPresentCount = findViewById(R.id.txtPresentCount);
         txtAbsentCount = findViewById(R.id.txtAbsentCount);
+        txtPermissionCount = findViewById(R.id.txtPermissionCount);
         txtBottomSummary = findViewById(R.id.txtBottomSummary);
         txtNoStudents = findViewById(R.id.txtNoStudents);
         btnFilterAll = findViewById(R.id.btnFilterAll);
         btnFilterPresent = findViewById(R.id.btnFilterPresent);
         btnFilterAbsent = findViewById(R.id.btnFilterAbsent);
+        btnFilterPermission = findViewById(R.id.btnFilterPermission);
         btnSubmit = findViewById(R.id.btnSubmit);
         btnNextLesson = findViewById(R.id.btnNextLesson);
     }
@@ -200,7 +202,7 @@ public class MarkAttendanceActivity extends AppCompatActivity {
 
         if (undoBar != null) undoBar.dismiss();
         String text = getString(R.string.marked_as, student.displayName(khmer),
-                getString(Student.ABSENT.equals(newStatus) ? R.string.absent : R.string.present));
+                getString(Student.statusLabel(newStatus)));
         undoBar = Snackbar.make(pageMark, text, 4000)
                 .setAnchorView(R.id.btnToReview)
                 .setActionTextColor(getColor(R.color.button_start))
@@ -215,7 +217,8 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         MaterialButtonToggleGroup group = findViewById(R.id.toggleFilter);
         group.addOnButtonCheckedListener((g, id, checked) -> {
             if (!checked) return;
-            filter = id == R.id.btnFilterPresent ? Student.PRESENT : id == R.id.btnFilterAbsent ? Student.ABSENT : "all";
+            filter = id == R.id.btnFilterPresent ? Student.PRESENT : id == R.id.btnFilterAbsent ? Student.ABSENT
+                    : id == R.id.btnFilterPermission ? Student.PERMISSION : "all";
             refreshMark();
         });
         ((TextView) findViewById(R.id.edtSearch)).addTextChangedListener(new TextWatcher() {
@@ -235,8 +238,10 @@ public class MarkAttendanceActivity extends AppCompatActivity {
 
     /** Redraw the numbers, the ring, the filter counts, the bottom bar and the visible list. */
     private void refreshMark() {
-        int absent = countAbsent();
-        int present = students.size() - absent;
+        int absent = count(Student.ABSENT);
+        int permission = count(Student.PERMISSION);
+        int present = students.size() - absent - permission;
+        // Permission is a missed lesson too: the rate is present ÷ all students
         int rate = students.isEmpty() ? 0 : Math.round(present * 100f / students.size());
 
         ringRate.setProgressCompat(rate, true);
@@ -244,11 +249,18 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         txtRate.setText(rate + "%");
         txtPresentCount.setText(getString(R.string.present_count, present));
         txtAbsentCount.setText(getString(R.string.absent_count, absent));
+        txtPermissionCount.setText(getString(R.string.permission_count, permission));
+        txtPermissionCount.setVisibility(permission > 0 ? View.VISIBLE : View.GONE);
         btnFilterAll.setText(getString(R.string.filter_all, students.size()));
         btnFilterPresent.setText(getString(R.string.filter_present, present));
         btnFilterAbsent.setText(getString(R.string.filter_absent, absent));
-        txtBottomSummary.setText(absent == 0 ? getString(R.string.all_present_bar) : getString(R.string.summary_bar, present, absent));
-        txtBottomSummary.setTextColor(getColor(absent == 0 ? R.color.present_text : R.color.text_main));
+        btnFilterPermission.setText(getString(R.string.filter_permission, permission));
+        // The Permission filter only appears when someone has permission (or while it is the chosen filter)
+        btnFilterPermission.setVisibility(permission > 0 || Student.PERMISSION.equals(filter) ? View.VISIBLE : View.GONE);
+        txtBottomSummary.setText(absent + permission == 0 ? getString(R.string.all_present_bar)
+                : permission == 0 ? getString(R.string.summary_bar, present, absent)
+                : getString(R.string.summary_bar_permission, present, absent, permission));
+        txtBottomSummary.setTextColor(getColor(absent + permission == 0 ? R.color.present_text : R.color.text_main));
 
         List<Student> visible = new ArrayList<>();
         for (Student s : students) {
@@ -259,29 +271,44 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         txtNoStudents.setVisibility(visible.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    private int countAbsent() {
-        int absent = 0;
-        for (Student s : students) if (Student.ABSENT.equals(statuses.get(s.getId()))) absent++;
-        return absent;
+    /** How many students have this status (absent / permission). */
+    private int count(String status) {
+        int n = 0;
+        for (Student s : students) if (status.equals(statuses.get(s.getId()))) n++;
+        return n;
     }
 
     // ================= Step 3: review and reasons =================
 
     private void buildReview() {
         RosterLesson lesson = roster.getLesson();
-        int absent = countAbsent();
+        int absent = count(Student.ABSENT);
+        int permission = count(Student.PERMISSION);
         ((TextView) findViewById(R.id.txtReviewLesson)).setText(
                 getString(R.string.lesson_line, lesson.getSchoolClass().getName(), lesson.getSubject().name(khmer), lesson.getPeriod())
                         + " · " + Ui.longDate(lesson.getDate()));
-        ((TextView) findViewById(R.id.txtReviewPresent)).setText(String.valueOf(students.size() - absent));
+        ((TextView) findViewById(R.id.txtReviewPresent)).setText(String.valueOf(students.size() - absent - permission));
         ((TextView) findViewById(R.id.txtReviewAbsent)).setText(String.valueOf(absent));
+        ((TextView) findViewById(R.id.txtReviewPermission)).setText(String.valueOf(permission));
+        findViewById(R.id.boxReviewPermission).setVisibility(permission > 0 ? View.VISIBLE : View.GONE);
 
+        // A reason row for each student who is away: absent or with permission
         LinearLayout list = findViewById(R.id.absentList);
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
         for (Student s : students) {
-            if (!Student.ABSENT.equals(statuses.get(s.getId()))) continue;
+            String status = statuses.get(s.getId());
+            if (Student.PRESENT.equals(status)) continue;
+            boolean withPermission = Student.PERMISSION.equals(status);
             View row = inflater.inflate(R.layout.item_absent_reason, list, false);
+            TextView tag = row.findViewById(R.id.txtStatus);
+            tag.setText(Student.statusLabel(status));
+            if (withPermission) {
+                tag.setBackgroundResource(R.drawable.bg_stat_permission);
+                tag.setTextColor(getColor(R.color.warning_text));
+                row.findViewById(R.id.txtAvatar).setBackgroundResource(R.drawable.bg_avatar_permission);
+                ((TextView) row.findViewById(R.id.txtAvatar)).setTextColor(getColor(R.color.warning_text));
+            }
             ((TextView) row.findViewById(R.id.txtAvatar)).setText(s.initials());
             ((TextView) row.findViewById(R.id.txtName)).setText(s.displayName(khmer));
             ((TextView) row.findViewById(R.id.txtCode)).setText(s.getStudentCode());
@@ -301,8 +328,8 @@ public class MarkAttendanceActivity extends AppCompatActivity {
             }
             list.addView(row);
         }
-        findViewById(R.id.txtReasonHint).setVisibility(absent > 0 ? View.VISIBLE : View.GONE);
-        findViewById(R.id.txtNobodyAbsent).setVisibility(absent == 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.txtReasonHint).setVisibility(absent + permission > 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.txtNobodyAbsent).setVisibility(absent + permission == 0 ? View.VISIBLE : View.GONE);
     }
 
     /** Teal when chosen, white with a border otherwise (colors/chip_*.xml). */
@@ -318,14 +345,17 @@ public class MarkAttendanceActivity extends AppCompatActivity {
     }
 
     private void confirmSubmit() {
-        int absent = countAbsent();
+        int absent = count(Student.ABSENT);
+        int permission = count(Student.PERMISSION);
         BottomSheetDialog sheet = new BottomSheetDialog(this);
         View view = getLayoutInflater().inflate(R.layout.sheet_confirm, null);
         ((TextView) view.findViewById(R.id.txtTitle)).setText(R.string.submit_question);
         ((TextView) view.findViewById(R.id.txtText)).setText(R.string.submit_note);
         view.findViewById(R.id.statsRow).setVisibility(View.VISIBLE);
-        ((TextView) view.findViewById(R.id.txtPresent)).setText(String.valueOf(students.size() - absent));
-        ((TextView) view.findViewById(R.id.txtAbsent)).setText(String.valueOf(absent));
+        ((TextView) view.findViewById(R.id.txtPresent)).setText(String.valueOf(students.size() - absent - permission));
+        // The sheet has two boxes: "Absent" counts everyone away; with permission it says so
+        ((TextView) view.findViewById(R.id.txtAbsent)).setText(permission == 0 ? String.valueOf(absent)
+                : absent + " + " + permission + " " + getString(R.string.permission));
         ((Button) view.findViewById(R.id.btnCancel)).setText(R.string.cancel);
         ((Button) view.findViewById(R.id.btnConfirm)).setText(R.string.submit);
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> sheet.dismiss());
@@ -343,7 +373,7 @@ public class MarkAttendanceActivity extends AppCompatActivity {
                 lesson.getDate(), lesson.getPeriod());
         for (Student s : students) {
             String status = statuses.get(s.getId());
-            String reason = Student.ABSENT.equals(status) ? (reasons.containsKey(s.getId()) ? reasons.get(s.getId()) : "not_given") : null;
+            String reason = !Student.PRESENT.equals(status) ? (reasons.containsKey(s.getId()) ? reasons.get(s.getId()) : "not_given") : null;
             body.add(s.getId(), status, reason);
         }
 
@@ -393,6 +423,10 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         for (SubmitResponse.AbsentStudent s : result.getAbsentStudents()) {
             if (text.length() > 0) text.append('\n');
             text.append("✗  ").append(s.displayName(khmer)).append(" · ").append(Ui.reasonLabel(this, s.getAbsenceReason()));
+        }
+        if (result.getPermission() > 0) {
+            if (text.length() > 0) text.append('\n');
+            text.append(getString(R.string.permission_count, result.getPermission()));
         }
         names.setText(text);
         names.setVisibility(text.length() > 0 ? View.VISIBLE : View.GONE);

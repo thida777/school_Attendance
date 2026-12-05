@@ -90,7 +90,11 @@ class AttendanceRecorder
             ->get();
 
         $sessions = AttendanceSession::whereDate('date', $day->toDateString())
-            ->withCount(['records', 'records as present_count' => fn ($q) => $q->where('status', 'present')])
+            ->withCount([
+                'records',
+                'records as present_count' => fn ($q) => $q->where('status', 'present'),
+                'records as permission_count' => fn ($q) => $q->where('status', 'permission'),
+            ])
             ->get()
             ->keyBy(fn ($s) => $s->school_class_id.'-'.$s->period);
 
@@ -129,7 +133,7 @@ class AttendanceRecorder
      * Save one lesson (first submission, or a change to it).
      *
      * @param  array{school_class_id:int, subject_id:int, date:string, period:int, statuses?:array<int,string>, reasons?:array<int,string>, correction_reason?:string|null}  $data
-     *         statuses: student id => present / absent (a student who is not sent is present)
+     *         statuses: student id => present / absent / permission (a student who is not sent is present)
      */
     public function save(User $user, array $data): AttendanceSession
     {
@@ -173,7 +177,7 @@ class AttendanceRecorder
 
             foreach ($students as $student) {
                 $status = $this->statusOf($statuses, $student->id);
-                $absenceReason = $status === 'absent' ? $this->absenceReason($data['reasons'][$student->id] ?? null) : null;
+                $absenceReason = $status !== 'present' ? $this->absenceReason($data['reasons'][$student->id] ?? null) : null;
                 $record = $records->get($student->id);
 
                 if (! $record) {
@@ -190,7 +194,8 @@ class AttendanceRecorder
             return $session;
         });
 
-        // After the attendance is safely saved: tell parents about 3+ school days absent in a row.
+        // After the attendance is safely saved: tell parents about 3+ school days absent in a row
+        // (only Absent: a student away with permission gets no alert, the school already knows).
         // A message problem must never stop a teacher from saving, so errors are only written to the log.
         try {
             $absent = $students->filter(fn ($s) => $this->statusOf($statuses, $s->id) === 'absent')->pluck('id');
@@ -269,7 +274,7 @@ class AttendanceRecorder
             ]);
             $record->update([
                 'status' => $request->new_status,
-                'absence_reason' => $request->new_status === 'absent' ? ($record->absence_reason ?? 'not_given') : null,
+                'absence_reason' => $request->new_status !== 'present' ? ($record->absence_reason ?? 'not_given') : null,
             ]);
         });
     }
@@ -301,7 +306,7 @@ class AttendanceRecorder
 
         $record->update([
             'status' => $status,
-            'absence_reason' => $status === 'absent' ? ($absenceReason ?? $record->absence_reason ?? 'not_given') : null,
+            'absence_reason' => $status !== 'present' ? ($absenceReason ?? $record->absence_reason ?? 'not_given') : null,
         ]);
 
         return $correction;
@@ -316,7 +321,9 @@ class AttendanceRecorder
 
     private function statusOf(array $statuses, int $studentId): string
     {
-        return ($statuses[$studentId] ?? 'present') === 'absent' ? 'absent' : 'present';
+        $status = $statuses[$studentId] ?? 'present';
+
+        return in_array($status, AttendanceRecord::STATUSES, true) ? $status : 'present';
     }
 
     private function absenceReason(?string $reason): string

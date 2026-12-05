@@ -19,8 +19,8 @@
     $classNames = $insights->classes->pluck('name')->values()->all();
     $classRates = $insights->classes->keys()->map(fn ($id) => $insights->byClass[$id]['rate'] ?? null)->values()->all();
     $dayLabels = [__('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat')];
-    $chartText = ['present' => __('Present'), 'absent' => __('Absent'), 'rate' => __('Attendance rate'), 'absences' => __('Absences')];
-    $todaySplit = [$recordedToday - $absentToday, $absentToday];
+    $chartText = ['present' => __('Present'), 'absent' => __('Absent'), 'permission' => __('Permission'), 'rate' => __('Attendance rate'), 'absences' => __('Absences')];
+    $todaySplit = [$recordedToday - $absentToday - $permissionToday, $absentToday, $permissionToday];
 @endphp
 
 @section('content')
@@ -126,9 +126,10 @@
                     </div>
                 @else
                     <div id="chart-today"></div>
-                    <div class="grid grid-cols-2 gap-2 text-center text-sm">
-                        <div class="bg-success/10 rounded-box p-2"><div class="text-success font-semibold">{{ __('Present') }}</div><div class="text-xl font-bold">{{ $recordedToday - $absentToday }}</div></div>
+                    <div @class(['grid gap-2 text-center text-sm', 'grid-cols-3' => $permissionToday > 0, 'grid-cols-2' => $permissionToday === 0])>
+                        <div class="bg-success/10 rounded-box p-2"><div class="text-success font-semibold">{{ __('Present') }}</div><div class="text-xl font-bold">{{ $recordedToday - $absentToday - $permissionToday }}</div></div>
                         <div class="bg-error/10 rounded-box p-2"><div class="text-error font-semibold">{{ __('Absent') }}</div><div class="text-xl font-bold">{{ $absentToday }}</div></div>
+                        @if ($permissionToday > 0)<div class="bg-warning/10 rounded-box p-2"><div class="text-warning font-semibold">{{ __('Permission') }}</div><div class="text-xl font-bold">{{ $permissionToday }}</div></div>@endif
                     </div>
                 @endif
             </div>
@@ -221,9 +222,9 @@
 
             makeChart('#chart-today', (c) => ({
                 chart: { type: 'donut', height: 200 },
-                colors: [c.present, c.absent],
+                colors: [c.present, c.absent, c.warning],
                 series: today,
-                labels: [t.present, t.absent],
+                labels: [t.present, t.absent, t.permission],
                 stroke: { width: 0 },
                 plotOptions: { pie: { donut: { size: '72%', labels: { show: true, total: { show: true, label: t.rate, color: c.muted, formatter: () => todayRate + '%' } } } } },
             }));

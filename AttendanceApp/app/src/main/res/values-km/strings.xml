@@ -119,6 +119,10 @@
     <string name="edit">កែ</string>
     <string name="present">មក</string>
     <string name="absent">អវត្តមាន</string>
+    <string name="permission">ច្បាប់</string>
+    <string name="permission_count">📄 ច្បាប់ %1$d</string>
+    <string name="filter_permission">ច្បាប់ %1$d</string>
+    <string name="summary_bar_permission">មក %1$d · អវត្តមាន %2$d · ច្បាប់ %3$d</string>
     <string name="present_count">✓ មក %1$d</string>
     <string name="absent_count">✗ អវត្តមាន %1$d</string>
     <string name="search_student">ស្វែងរកឈ្មោះ ឬអត្តលេខ</string>
@@ -126,14 +130,14 @@
     <string name="filter_present">មក %1$d</string>
     <string name="filter_absent">អវត្តមាន %1$d</string>
     <string name="mark_all_present">ដាក់មកទាំងអស់</string>
-    <string name="mark_hint">សិស្សទាំងអស់ចាប់ផ្តើមជា «មក»។ ចុច ✗ សម្រាប់សិស្សអវត្តមាន។</string>
+    <string name="mark_hint">សិស្សទាំងអស់ចាប់ផ្តើមជា «មក»។ ចុច ✗ = អវត្តមាន, 📄 = ច្បាប់។</string>
     <string name="no_students_found">រកមិនឃើញសិស្សទេ។ សូមសាកឈ្មោះ ឬតម្រងផ្សេង។</string>
     <string name="all_present_bar">✓ សិស្សមកទាំងអស់</string>
     <string name="summary_bar">មក %1$d · អវត្តមាន %2$d</string>
     <string name="review_submit">ពិនិត្យ និងបញ្ជូន</string>
     <string name="undo">ត្រឡប់វិញ</string>
     <string name="marked_as">%1$s → %2$s</string>
-    <string name="absent_students">សិស្សអវត្តមាន</string>
+    <string name="absent_students">អវត្តមាន ឬមានច្បាប់</string>
     <string name="reason_optional">មូលហេតុមិនចាំបាច់ទេ។ អាចបន្ថែមពេលក្រោយបាន។</string>
     <string name="nobody_absent">ថ្ងៃនេះគ្មានសិស្សអវត្តមានទេ។ 🎉</string>
     <string name="reason_not_given">មិនបានប្រាប់</string>

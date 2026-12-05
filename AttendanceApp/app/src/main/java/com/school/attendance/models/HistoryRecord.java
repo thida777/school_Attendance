@@ -43,6 +43,11 @@ public class HistoryRecord {
         return Student.ABSENT.equals(status);
     }
 
+    /** Away with permission (ច្បាប់). */
+    public boolean isPermission() {
+        return Student.PERMISSION.equals(status);
+    }
+
     /** Records of the same lesson share this key (used to show one heading per lesson). */
     public String lessonKey() {
         return date + "|" + period + "|" + schoolClass.getId() + "|" + subject.getId();

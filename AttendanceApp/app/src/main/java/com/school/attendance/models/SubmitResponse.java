@@ -15,6 +15,7 @@ public class SubmitResponse {
 
     private int present;
     private int absent;
+    private int permission; // with permission (ច្បាប់); 0 from an older server
 
     @SerializedName("absent_students")
     private List<AbsentStudent> absentStudents;
@@ -22,6 +23,7 @@ public class SubmitResponse {
     public String getMessage() { return message; }
     public int getPresent() { return present; }
     public int getAbsent() { return absent; }
+    public int getPermission() { return permission; }
 
     public List<AbsentStudent> getAbsentStudents() {
         return absentStudents == null ? new ArrayList<>() : absentStudents;

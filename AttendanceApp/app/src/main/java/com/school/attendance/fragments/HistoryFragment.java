@@ -265,7 +265,7 @@ public class HistoryFragment extends Fragment {
 
         // Start on the other status: that is almost always the change wanted
         MaterialButtonToggleGroup toggle = view.findViewById(R.id.toggleStatus);
-        toggle.check(record.isAbsent() ? R.id.btnPresent : R.id.btnAbsent);
+        toggle.check(record.isAbsent() || record.isPermission() ? R.id.btnPresent : R.id.btnAbsent);
 
         TextInputLayout reasonLayout = view.findViewById(R.id.layoutReason);
         reasonLayout.setHint(direct ? R.string.reason_optional_label : R.string.reason_label);
@@ -283,7 +283,9 @@ public class HistoryFragment extends Fragment {
         });
 
         btnSave.setOnClickListener(v -> {
-            String newStatus = toggle.getCheckedButtonId() == R.id.btnPresent ? Student.PRESENT : Student.ABSENT;
+            int checked = toggle.getCheckedButtonId();
+            String newStatus = checked == R.id.btnPresent ? Student.PRESENT
+                    : checked == R.id.btnPermission ? Student.PERMISSION : Student.ABSENT;
             String reason = edtReason.getText() == null ? "" : edtReason.getText().toString().trim();
             if (newStatus.equals(record.getStatus())) {
                 showSheetError(txtError, getString(R.string.same_status));

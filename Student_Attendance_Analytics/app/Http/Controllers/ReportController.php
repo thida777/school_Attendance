@@ -74,12 +74,12 @@ class ReportController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Attendance report', $report->from->toDateString().' to '.$report->to->toDateString(),
                 $report->class?->name ?? 'All classes', $report->subject?->name_en ?? 'All subjects']);
-            fputcsv($out, ['Student ID', 'Name (Latin)', 'Name (Khmer)', 'Class', 'Lessons', 'Present', 'Absent', 'Rate %',
+            fputcsv($out, ['Student ID', 'Name (Latin)', 'Name (Khmer)', 'Class', 'Lessons', 'Present', 'Absent', 'Permission', 'Rate %',
                 'Absent: sick', 'Absent: family', 'Absent: school activity', 'Absent: other', 'Absent: no reason', 'Risk today']);
             foreach ($rows as $row) {
                 fputcsv($out, [
                     $row->student->student_code, $row->student->name_latin, $row->student->name_km, $row->student->schoolClass->name,
-                    $row->total, $row->present, $row->absent, $row->rate,
+                    $row->total, $row->present, $row->absent, $row->permission, $row->rate,
                     ...array_map(fn ($r) => $row->reasons->get($r, 0), $reasons),
                     $row->risk?->level ? ucfirst($row->risk->level) : '',
                 ]);

@@ -792,5 +792,12 @@
     "Valid for :time more": "នៅសល់ :time ទៀត",
     "This QR code has expired. Make a new one.": "QR នេះផុតកំណត់ហើយ។ សូមបង្កើតថ្មី។",
     "Could not make a QR code. Try again.": "មិនអាចបង្កើត QR បានទេ។ សូមព្យាយាមម្តងទៀត។",
-    "This parent is not on Telegram yet. Use Invite instead.": "អាណាព្យាបាលនេះមិនទាន់មាន Telegram ទេ។ សូមប្រើ អញ្ជើញ ជំនួសវិញ។"
+    "This parent is not on Telegram yet. Use Invite instead.": "អាណាព្យាបាលនេះមិនទាន់មាន Telegram ទេ។ សូមប្រើ អញ្ជើញ ជំនួសវិញ។",
+    "Permission": "ច្បាប់",
+    "with permission": "មានច្បាប់",
+    "+ :count with permission": "+ :count មានច្បាប់",
+    "Absent or with permission": "អវត្តមាន ឬមានច្បាប់",
+    "Everyone starts as Present. Tap ✗ for absent or 📄 for permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុច ✗ = អវត្តមាន, 📄 = ច្បាប់។",
+    "Everyone starts as Present. Tap a card once for Absent, twice for Permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុចកាតម្តង = អវត្តមាន, ចុចពីរដង = ច្បាប់។",
+    "Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.": "អត្រា = វត្តមាន ÷ កំណត់ត្រាទាំងអស់ (វត្តមាន + អវត្តមាន + ច្បាប់)។ មានហានិភ័យ = ខ្ពស់ ឬធ្ងន់ធ្ងរ ថ្ងៃនេះ។"
 }

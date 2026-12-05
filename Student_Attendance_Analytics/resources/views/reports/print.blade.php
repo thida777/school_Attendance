@@ -83,7 +83,7 @@
                 <div class="rounded-lg border border-[#e1e0d9] p-3">
                     <p class="text-xs opacity-60">{{ __('Total absences') }}</p>
                     <p class="text-xl font-bold">{{ number_format($report->absent) }}</p>
-                    <p class="text-xs opacity-70">{{ __(':count per student', ['count' => $report->studentsWithRecords ? round($report->absent / $report->studentsWithRecords, 1) : 0]) }}</p>
+                    <p class="text-xs opacity-70">{{ __(':count per student', ['count' => $report->studentsWithRecords ? round($report->absent / $report->studentsWithRecords, 1) : 0]) }}@if ($report->permission) · {{ __('+ :count with permission', ['count' => number_format($report->permission)]) }}@endif</p>
                 </div>
                 <div class="rounded-lg border border-[#e1e0d9] p-3">
                     <p class="text-xs opacity-60">{{ __('Absent rate') }}</p>
@@ -173,7 +173,7 @@
             </section>
         @endif
 
-        <p class="text-xs opacity-60">{{ __('Rate = present ÷ all records (present + absent). At risk = High or Critical today.') }}</p>
+        <p class="text-xs opacity-60">{{ __('Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.') }}</p>
 
         {{-- Signatures --}}
         <section class="grid grid-cols-2 gap-12 pt-10 text-center">
