@@ -155,18 +155,23 @@ class ParentReplies
     public function join(string $code, string $chatId): string
     {
         $guardian = Guardian::with('students.schoolClass')->where('telegram_invite', $code)->first();
-        if (! $guardian) {
+        // A re-connect QR works 10 minutes; an old code changes nothing (the current Telegram stays)
+        $expired = $guardian?->telegram_invite_expires_at?->isPast();
+        if (! $guardian || $expired) {
             return "តំណភ្ជាប់នេះមិនអាចប្រើបានទៀតទេ។ សូមសុំតំណថ្មីពីសាលា។\n\nThis invite link can no longer be used. Please ask the school for a new one.";
         }
 
-        $guardian->forceFill(['telegram_chat_id' => $chatId, 'telegram_invite' => null])->save();
+        // Re-connect: the new account replaces the old one only now, after Start
+        $again = $guardian->telegram_chat_id !== null && (string) $guardian->telegram_chat_id !== $chatId;
+        $guardian->forceFill(['telegram_chat_id' => $chatId, 'telegram_invite' => null, 'telegram_invite_expires_at' => null])->save();
         $children = $guardian->students->map(fn ($s) => "{$s->name_km} ({$s->schoolClass->name})")->join(', ');
         $childrenEn = $guardian->students->map(fn ($s) => "{$s->name_latin} ({$s->schoolClass->name})")->join(', ');
 
-        return '✅ សួស្តី '.($guardian->name_km ?: $guardian->name)."! អ្នកបានភ្ជាប់ជាមួយសាលាហើយ សម្រាប់ {$children}។ "
+        return '✅ សួស្តី '.($guardian->name_km ?: $guardian->name).'! '
+            .($again ? 'គណនី Telegram ថ្មីនេះ' : 'អ្នក')."បានភ្ជាប់ជាមួយសាលាហើយ សម្រាប់ {$children}។ "
             ."សាលានឹងផ្ញើព័ត៌មានអំពីវត្តមាននៅទីនេះ។\n\n"
-            ."✅ Hello {$guardian->name}, you are now connected to the school for {$childrenEn}. "
-            ."Attendance news will be sent here.\n\n".School::signature();
+            ."✅ Hello {$guardian->name}, ".($again ? 'this new Telegram account is now connected' : 'you are now connected')
+            ." to the school for {$childrenEn}. Attendance news will be sent here.\n\n".School::signature();
     }
 
     /**

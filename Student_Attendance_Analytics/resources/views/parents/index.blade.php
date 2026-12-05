@@ -107,7 +107,18 @@
                                         <div>{{ trim(chunk_split($guardian->phone, 3, ' ')) }}</div>
                                         {{-- Can the school reach this parent on Telegram? If not yet: a personal QR invite --}}
                                         @if ($guardian->telegram_chat_id)
-                                            <span class="badge badge-soft badge-success mt-1 gap-1"><i data-lucide="send" class="size-3"></i>Telegram ✓</span>
+                                            <div class="mt-1 flex items-center gap-1.5">
+                                                <span class="badge badge-soft badge-success gap-1"><i data-lucide="send" class="size-3"></i>Telegram ✓</span>
+                                                {{-- New phone or Telegram account: a new QR code (works 10 minutes) --}}
+                                                @if ($telegramLive)
+                                                    <button type="button" class="btn btn-ghost btn-xs btn-square" data-manage-telegram
+                                                        data-url="{{ route('parents.telegram-qr', $guardian) }}"
+                                                        data-name="{{ $km && $guardian->name_km ? $guardian->name_km : $guardian->name }}"
+                                                        title="{{ __('Manage Telegram connection') }}" aria-label="{{ __('Manage Telegram connection') }}">
+                                                        <i data-lucide="settings-2" class="size-3.5"></i>
+                                                    </button>
+                                                @endif
+                                            </div>
                                         @else
                                             <div class="mt-1 flex items-center gap-1.5">
                                                 <span class="badge badge-ghost gap-1"><i data-lucide="message-square" class="size-3"></i>{{ __('Not on Telegram yet') }}</span>
@@ -236,6 +247,39 @@
                     <button class="btn btn-primary">{{ __('Save parent') }}</button>
                 </div>
             </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
+    </dialog>
+
+    {{-- Manage Telegram connection (parent already on Telegram): one action, a new QR code for 10 minutes --}}
+    <dialog id="manage-telegram" class="modal">
+        <div class="modal-box max-w-md text-center">
+            <h3 class="text-lg font-semibold">{{ __('Manage Telegram connection') }}</h3>
+            <p class="mt-1 font-medium" data-mt-name></p>
+            <span class="badge badge-soft badge-success mt-2 gap-1"><i data-lucide="send" class="size-3"></i>Telegram ✓</span>
+
+            {{-- Step 1: explain, one button --}}
+            <div data-mt-start>
+                <p class="mx-auto mt-4 max-w-xs text-sm opacity-75">{{ __('New phone or new Telegram account? Make a new QR code. The parent scans it with the new account and presses Start.') }}</p>
+                <p class="mx-auto mt-2 max-w-xs text-xs opacity-60">{{ __('The current Telegram keeps getting messages until the new account is connected.') }}</p>
+                <button type="button" class="btn btn-primary mt-5" data-mt-generate><i data-lucide="qr-code" class="size-4"></i>{{ __('Generate new QR code') }}</button>
+                <p class="text-error mt-2 hidden text-sm" data-mt-error></p>
+            </div>
+
+            {{-- Step 2: the QR code, the link and the time left --}}
+            <div class="hidden" data-mt-result>
+                <div class="mx-auto mt-4 w-60 rounded-2xl border border-base-300 bg-white p-3 shadow-sm" data-qr="" data-qr-label="{{ __('QR code: Telegram invite') }}"></div>
+                <p class="mt-3 text-sm font-semibold" data-mt-timer></p>
+                <div class="join mt-3 w-full">
+                    <input type="text" class="input join-item w-full text-xs" readonly data-mt-link aria-label="{{ __('Invite link') }}">
+                    <button type="button" class="btn join-item" data-mt-copy><i data-lucide="copy" class="size-4"></i><span>{{ __('Copy') }}</span></button>
+                </div>
+                <p class="mt-2 text-xs opacity-60">{{ __('Works once, for 10 minutes. After that, make a new one.') }}</p>
+            </div>
+
+            <div class="modal-action justify-center">
+                <form method="dialog"><button class="btn">{{ __('Close') }}</button></form>
+            </div>
         </div>
         <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
     </dialog>
@@ -397,6 +441,63 @@
             try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand('copy'); }
             e.currentTarget.querySelector('span').textContent = copied;
         });
+        // Manage Telegram connection: ask the server for a new QR code, show it with a 10-minute countdown
+        const mt = document.getElementById('manage-telegram');
+        const words = { left: @json(__('Valid for :time more')), expired: @json(__('This QR code has expired. Make a new one.')), failed: @json(__('Could not make a QR code. Try again.')) };
+        let mtUrl = null, mtTimer = null;
+        const mtStep = (result) => {
+            mt.querySelector('[data-mt-start]').classList.toggle('hidden', result);
+            mt.querySelector('[data-mt-result]').classList.toggle('hidden', !result);
+        };
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-manage-telegram]');
+            if (!btn) return;
+            mtUrl = btn.dataset.url;
+            clearInterval(mtTimer);
+            mt.querySelector('[data-mt-name]').textContent = btn.dataset.name;
+            mt.querySelector('[data-mt-error]').classList.add('hidden');
+            mtStep(false);
+            mt.showModal();
+        });
+        mt.querySelector('[data-mt-generate]').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            try {
+                const res = await fetch(mtUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, Accept: 'application/json' } });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                mt.querySelector('[data-mt-link]').value = data.link;
+                mt.querySelector('[data-qr]').dataset.qr = data.link;
+                mt.querySelector('[data-mt-copy] span').textContent = copyWord;
+                mtStep(true);
+                await window.drawQr(mt);
+                const end = new Date(data.expires_at).getTime();
+                const timer = mt.querySelector('[data-mt-timer]');
+                const tick = () => {
+                    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+                    const qr = mt.querySelector('[data-qr]');
+                    qr.style.opacity = s ? '' : '0.25';
+                    timer.classList.toggle('text-error', !s);
+                    timer.textContent = s ? words.left.replace(':time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`) : words.expired;
+                    if (!s) { clearInterval(mtTimer); mtStep(false); mt.querySelector('[data-mt-error]').textContent = words.expired; mt.querySelector('[data-mt-error]').classList.remove('hidden'); }
+                };
+                tick();
+                mtTimer = setInterval(tick, 1000);
+            } catch {
+                const err = mt.querySelector('[data-mt-error]');
+                err.textContent = words.failed;
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        mt.querySelector('[data-mt-copy]').addEventListener('click', async (e) => {
+            const input = mt.querySelector('[data-mt-link]');
+            try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand('copy'); }
+            e.currentTarget.querySelector('span').textContent = copied;
+        });
+        mt.addEventListener('close', () => clearInterval(mtTimer));
+
         // A parent was just added: open their QR invite once the page (and the QR helper) has loaded
         window.addEventListener('DOMContentLoaded', () => document.querySelector('[data-invite-auto]')?.click());
     })();

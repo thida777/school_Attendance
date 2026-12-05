@@ -66,6 +66,24 @@ class GuardianController extends Controller
         ]);
     }
 
+    /**
+     * POST /parents/{parent}/telegram-qr — "Manage Telegram connection → Generate new QR code"
+     * for a parent who is already on Telegram. Returns the new link (QR code) that works 10 minutes;
+     * the current Telegram stays linked until the new account presses Start.
+     */
+    public function reconnect(Guardian $parent): \Illuminate\Http\JsonResponse
+    {
+        abort_unless($parent->telegram_chat_id, 422, __('This parent is not on Telegram yet. Use Invite instead.'));
+        $link = $parent->newReconnectLink();
+        abort_unless($link, 503, __('Telegram is not connected, so there are no invite links.'));
+
+        return response()->json([
+            'link' => $link,
+            'expires_at' => $parent->telegram_invite_expires_at->toIso8601String(),
+            'minutes' => Guardian::RECONNECT_MINUTES,
+        ]);
+    }
+
     /** Search (name, phone or child) and the filters, shared by the list and the invites. */
     private function filtered(string $search, array $filters)
     {

@@ -101,6 +101,59 @@ class ParentInviteTest extends TestCase
         $this->actingAs($teacher)->get('/parents/invites')->assertForbidden();
     }
 
+    public function test_a_parent_on_telegram_can_reconnect_with_a_new_account_and_a_10_minute_qr(): void
+    {
+        $parent = Guardian::orderBy('name')->first();             // linked to chat 111 in setUp
+        $this->actingAs($this->admin)->withSession(['locale' => 'en'])->get('/parents')->assertSee('Manage Telegram connection');
+
+        $json = $this->actingAs($this->admin)->postJson("/parents/{$parent->id}/telegram-qr")->assertOk()->json();
+        $this->assertStringStartsWith('https://t.me/school_test_bot?start=', $json['link']);
+        $this->assertSame(10, $json['minutes']);
+        $code = substr($json['link'], -24);
+
+        // Making the QR changes nothing yet: the old Telegram still gets the messages
+        $this->assertSame('111', $parent->fresh()->telegram_chat_id);
+
+        // The new account presses Start: it replaces the old one
+        $this->start("/start {$code}", '777')->assertOk();
+        $parent->refresh();
+        $this->assertSame('777', $parent->telegram_chat_id);
+        $this->assertNull($parent->telegram_invite);
+        $this->assertNull($parent->telegram_invite_expires_at);
+        Http::assertSent(fn (Request $r) => $r['chat_id'] === '777' && str_contains((string) $r['text'], 'this new Telegram account is now connected'));
+    }
+
+    public function test_a_reconnect_qr_stops_working_after_10_minutes_and_after_a_newer_one(): void
+    {
+        $parent = Guardian::orderBy('name')->first();
+        $first = substr($this->actingAs($this->admin)->postJson("/parents/{$parent->id}/telegram-qr")->json('link'), -24);
+        $second = substr($this->actingAs($this->admin)->postJson("/parents/{$parent->id}/telegram-qr")->json('link'), -24);
+
+        $this->start("/start {$first}", '888')->assertOk();         // replaced by the second one
+        $this->assertSame('111', $parent->fresh()->telegram_chat_id);
+
+        $this->travel(11)->minutes();
+        $this->start("/start {$second}", '888')->assertOk();        // too late
+        $this->assertSame('111', $parent->fresh()->telegram_chat_id);
+        Http::assertSent(fn (Request $r) => $r['chat_id'] === '888' && str_contains((string) $r['text'], 'can no longer be used'));
+    }
+
+    public function test_reconnect_is_only_for_parents_on_telegram_and_only_for_the_admin_and_printed_invites_never_expire(): void
+    {
+        $notLinked = Guardian::orderBy('name')->skip(1)->first();
+        $this->actingAs($this->admin)->postJson("/parents/{$notLinked->id}/telegram-qr")->assertStatus(422);
+
+        $teacher = User::where('role', User::ROLE_TEACHER)->firstOrFail();
+        $this->actingAs($teacher)->postJson('/parents/'.Guardian::orderBy('name')->first()->id.'/telegram-qr')->assertForbidden();
+
+        // The normal invite (printed card) still works days later
+        $code = substr($notLinked->telegramInviteLink(), -24);
+        $this->assertNull($notLinked->fresh()->telegram_invite_expires_at);
+        $this->travel(5)->days();
+        $this->start("/start {$code}", '999')->assertOk();
+        $this->assertSame('999', $notLinked->fresh()->telegram_chat_id);
+    }
+
     public function test_removing_a_child_asks_with_the_right_words(): void
     {
         $this->actingAs($this->admin)->withSession(['locale' => 'en'])->get('/parents')

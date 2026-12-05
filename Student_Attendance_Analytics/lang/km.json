@@ -783,5 +783,14 @@
     "New": "ថ្មី",
     "New answers": "ចម្លើយថ្មី",
     "Admin's reason": "មូលហេតុពីអ្នកគ្រប់គ្រង",
-    "No note": "គ្មានកំណត់សម្គាល់"
+    "No note": "គ្មានកំណត់សម្គាល់",
+    "Manage Telegram connection": "គ្រប់គ្រងការភ្ជាប់ Telegram",
+    "New phone or new Telegram account? Make a new QR code. The parent scans it with the new account and presses Start.": "ប្តូរទូរស័ព្ទ ឬគណនី Telegram ថ្មី? បង្កើត QR ថ្មី។ អាណាព្យាបាលស្កេនវាដោយគណនីថ្មី ហើយចុច Start។",
+    "The current Telegram keeps getting messages until the new account is connected.": "Telegram បច្ចុប្បន្ននៅតែទទួលសារ រហូតដល់គណនីថ្មីត្រូវបានភ្ជាប់។",
+    "Generate new QR code": "បង្កើត QR ថ្មី",
+    "Works once, for 10 minutes. After that, make a new one.": "ប្រើបានតែម្តង ក្នុងរយៈពេល ១០ នាទី។ បន្ទាប់ពីនោះ សូមបង្កើតថ្មី។",
+    "Valid for :time more": "នៅសល់ :time ទៀត",
+    "This QR code has expired. Make a new one.": "QR នេះផុតកំណត់ហើយ។ សូមបង្កើតថ្មី។",
+    "Could not make a QR code. Try again.": "មិនអាចបង្កើត QR បានទេ។ សូមព្យាយាមម្តងទៀត។",
+    "This parent is not on Telegram yet. Use Invite instead.": "អាណាព្យាបាលនេះមិនទាន់មាន Telegram ទេ។ សូមប្រើ អញ្ជើញ ជំនួសវិញ។"
 }

@@ -42,10 +42,38 @@ class Guardian extends Model
         if (! $bot) {
             return null;
         }
-        if (! $this->telegram_invite) {
-            $this->forceFill(['telegram_invite' => Str::random(24)])->save();
+        // A code from a re-connect QR has an end time; the normal invite (printed card) has none
+        if (! $this->telegram_invite || $this->telegram_invite_expires_at) {
+            $this->forceFill(['telegram_invite' => Str::random(24), 'telegram_invite_expires_at' => null])->save();
         }
 
         return "https://t.me/{$bot}?start={$this->telegram_invite}";
+    }
+
+    /** Minutes a re-connect QR code works. */
+    public const RECONNECT_MINUTES = 10;
+
+    /**
+     * A parent already on Telegram changes phone or account: a NEW one-time code that works for
+     * 10 minutes. The old Telegram stays linked until the new account presses Start (ParentReplies::join);
+     * then it is replaced and gets no more messages. A second click makes the earlier code useless.
+     */
+    public function newReconnectLink(): ?string
+    {
+        $bot = app(Telegram::class)->username();
+        if (! $bot) {
+            return null;
+        }
+        $this->forceFill([
+            'telegram_invite' => Str::random(24),
+            'telegram_invite_expires_at' => now()->addMinutes(self::RECONNECT_MINUTES),
+        ])->save();
+
+        return "https://t.me/{$bot}?start={$this->telegram_invite}";
+    }
+
+    protected function casts(): array
+    {
+        return ['telegram_invite_expires_at' => 'datetime'];
     }
 }

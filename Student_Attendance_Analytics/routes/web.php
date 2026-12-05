@@ -86,6 +86,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('teachers', TeacherController::class)->only([...$crud, 'show']);
         // Printable Telegram invites with QR codes (one parent, a class, or everyone not on Telegram yet)
         Route::get('/parents/invites', [GuardianController::class, 'invites'])->name('parents.invites');
+        // A parent already on Telegram changes phone or account: a new QR code that works 10 minutes
+        Route::post('/parents/{parent}/telegram-qr', [GuardianController::class, 'reconnect'])->middleware('throttle:20,1')->name('parents.telegram-qr');
         Route::resource('parents', GuardianController::class)->only($crud);
         Route::delete('/parents/{parent}/students/{student}', [GuardianController::class, 'unlink'])->name('parents.unlink');
         // Copy a class's subjects and teachers to other classes (e.g. a whole grade at the start of the year)
