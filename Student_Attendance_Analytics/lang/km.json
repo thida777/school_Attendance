@@ -811,5 +811,8 @@
     "Children added to :name.": "បានបន្ថែមកូនទៅ :name ហើយ។",
     "Add another parent": "បន្ថែមឪពុកម្តាយម្នាក់ទៀត",
     "No parent yet: absence alerts reach nobody.": "មិនទាន់មានឪពុកម្តាយទេ៖ សារជូនដំណឹងអវត្តមាន មិនទៅដល់នរណាម្នាក់ឡើយ។",
-    "Each message starts with «សួស្តី» and the parent's own name.": "សារនីមួយៗចាប់ផ្តើមដោយ «សួស្តី» និងឈ្មោះរបស់ឪពុកម្តាយម្នាក់ៗ។"
+    "Each message starts with «សួស្តី» and the parent's own name.": "សារនីមួយៗចាប់ផ្តើមដោយ «សួស្តី» និងឈ្មោះរបស់ឪពុកម្តាយម្នាក់ៗ។",
+    "Parents (receive Telegram or SMS messages)": "ឪពុកម្តាយ (ទទួលសារ Telegram ឬ SMS)",
+    "Parents are added and changed on the student page.": "ការបន្ថែម និងកែឪពុកម្តាយ ធ្វើនៅទំព័រសិស្ស។",
+    "Manage parents": "គ្រប់គ្រងឪពុកម្តាយ"
 }

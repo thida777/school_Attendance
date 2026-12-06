@@ -122,7 +122,6 @@ class StudentController extends Controller
     {
         DB::transaction(function () use ($request, $student) {
             $student->update($request->safe()->except(self::NOT_STUDENT));
-            $this->saveGuardian($student, $request);
             if ($request->hasFile('photo')) {
                 $student->replacePhoto($request->file('photo'));
             } elseif ($request->boolean('remove_photo')) {
@@ -147,8 +146,9 @@ class StudentController extends Controller
     }
 
     /**
-     * The form has one parent. A parent is found by phone number, so two brothers share one contact.
-     * The parent shown in the form is replaced; other parents linked on the Parents page stay.
+     * The Add form has one parent (more are added on the student page). A parent is found by phone number,
+     * so two brothers share one contact.
+     * Used only when a student is added; on Edit the parents are not changed.
      */
     private function saveGuardian(Student $student, StudentRequest $request): void
     {

@@ -34,9 +34,11 @@ class StudentRequest extends FormRequest
             'school_class_id' => ['required', 'exists:school_classes,id'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
-            'guardian_name' => ['required', 'string', 'max:255'],
-            'guardian_phone' => ['required', 'digits_between:8,12'],
-            'guardian_relation' => ['required', Rule::in(['father', 'mother', 'guardian'])],
+            // Parent: only when a student is added. On Edit the parents are managed on the student page
+            // (a student can have several), so these fields are not sent and not used.
+            'guardian_name' => $student ? ['exclude'] : ['required', 'string', 'max:255'],
+            'guardian_phone' => $student ? ['exclude'] : ['required', 'digits_between:8,12'],
+            'guardian_relation' => $student ? ['exclude'] : ['required', Rule::in(['father', 'mother', 'guardian'])],
             // Optional photo: a picture up to 5 MB; it is shrunk to 400 × 400 when saved
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:min_width=100,min_height=100'],
             'remove_photo' => ['nullable', 'boolean'],

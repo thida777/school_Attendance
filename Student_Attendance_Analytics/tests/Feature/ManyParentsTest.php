@@ -95,6 +95,24 @@ class ManyParentsTest extends TestCase
         $this->assertSame(1, Intervention::where('student_id', $this->student->id)->where('action', 'phone_call')->count());
     }
 
+    public function test_editing_a_student_keeps_every_parent(): void
+    {
+        $this->actingAs($this->admin)->put(route('students.update', $this->student), [
+            'name_km' => $this->student->name_km, 'name_latin' => 'New Name', 'student_code' => $this->student->student_code,
+            'gender' => $this->student->gender, 'school_class_id' => $this->student->school_class_id, 'status' => 'active',
+            // an old form could still send a parent: it is ignored on Edit
+            'guardian_name' => 'Someone Else', 'guardian_phone' => '012345999', 'guardian_relation' => 'guardian',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('New Name', $this->student->fresh()->name_latin);
+        $this->assertEqualsCanonicalizing([$this->father->id, $this->mother->id], $this->student->guardians()->pluck('guardians.id')->all());
+        $this->assertFalse(Guardian::where('phone', '012345999')->exists());
+
+        $values = $this->student->fresh()->formValues();
+        $this->assertCount(2, $values['_parents']);
+        $this->assertArrayNotHasKey('guardian_phone', $values);
+    }
+
     private function alertTo(Guardian $guardian): ParentMessage
     {
         return ParentMessage::create([

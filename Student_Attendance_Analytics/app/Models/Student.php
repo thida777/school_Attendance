@@ -97,7 +97,7 @@ class Student extends Model
     /** The values that fill the Edit student form (Students page and Student details page). */
     public function formValues(): array
     {
-        $guardian = $this->guardians->first();
+        $relations = ['father' => __('Father'), 'mother' => __('Mother'), 'guardian' => __('Guardian')];
 
         return [
             'name_km' => $this->name_km,
@@ -107,13 +107,17 @@ class Student extends Model
             'school_class_id' => $this->school_class_id,
             'date_of_birth' => $this->date_of_birth?->toDateString(),
             'status' => $this->status,
-            'guardian_name' => $guardian?->name,
-            'guardian_phone' => $guardian?->phone,
-            'guardian_relation' => $guardian?->pivot->relation ?? 'guardian',
-            // Not form fields: the photo preview, the initials, and whether the parent gets Telegram
+            // Not form fields: the photo preview, the initials, and every parent (shown only: parents
+            // are changed on the student page, because a student can have several)
             '_photo' => $this->photoUrl(),
             '_initials' => $this->initials(),
-            '_telegram' => $guardian ? (bool) $guardian->telegram_chat_id : null,
+            '_parents' => $this->guardians->map(fn ($g) => [
+                'name' => $g->name,
+                'relation' => $relations[$g->pivot->relation] ?? '',
+                'phone' => trim(chunk_split($g->phone, 3, ' ')),
+                'telegram' => (bool) $g->telegram_chat_id,
+            ])->values()->all(),
+            '_page' => route('students.show', $this),
         ];
     }
 }

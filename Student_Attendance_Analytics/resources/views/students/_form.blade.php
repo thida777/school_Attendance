@@ -1,8 +1,8 @@
 {{--
     Add / edit student pop-up. Used on the Students page and on the Student details page.
     Needs: $classes. Opened by a button with data-form-dialog="student-form" (and data-values for Edit,
-    see Student::formValues(): "_photo", "_initials" and "_telegram" are shown, not sent).
-    Three parts: the student (with photo), class and status, and the parent.
+    see Student::formValues(): "_photo", "_initials", "_parents" and "_page" are shown, not sent).
+    Three parts: the student (with photo), class and status, and the parents (typed on Add, listed on Edit).
 --}}
 @php
     $dialogOpen = $errors->any() && old('_modal') === 'student-form';
@@ -107,14 +107,34 @@
                 {{ __('A student who left school is no longer on attendance lists and gets no messages. The attendance history is kept.') }}
             </p>
 
-            {{-- 3. The parent --}}
-            {!! $section('users', __('Parent (receives Telegram or SMS messages)')) !!}
-            @include('partials.field', ['name' => 'guardian_name', 'label' => __('Parent name'), 'placeholder' => 'Sok Chantha'])
-            @include('partials.field', ['name' => 'guardian_phone', 'label' => __('Parent phone'), 'placeholder' => '012 345 678'])
-            @include('partials.field', ['name' => 'guardian_relation', 'label' => __('Relation'), 'options' => ['father' => __('Father'), 'mother' => __('Mother'), 'guardian' => __('Guardian')], 'icon' => 'heart-handshake'])
-            <div class="flex items-end pb-2" data-telegram-status>
-                <span class="badge badge-soft badge-success hidden gap-1.5" data-telegram="yes"><i data-lucide="send" class="size-3.5"></i>{{ __('Telegram linked') }}</span>
-                <span class="badge badge-soft badge-ghost hidden gap-1.5" data-telegram="no" title="{{ __('The parent can join the school bot; then add the chat ID on the Parents page.') }}"><i data-lucide="message-square" class="size-3.5"></i>{{ __('No Telegram yet: SMS (demo)') }}</span>
+            {{-- 3. The parents. Add: one parent is typed here. Edit: every parent is listed (not editable here),
+                 with a button to the student page where parents are added and changed. --}}
+            @php $editing = old('_method', 'POST') !== 'POST'; @endphp
+            {!! $section('users', __('Parents (receive Telegram or SMS messages)')) !!}
+            <fieldset class="contents" data-parent-new @if ($editing) disabled hidden @endif>
+                @include('partials.field', ['name' => 'guardian_name', 'label' => __('Parent name'), 'placeholder' => 'Sok Chantha'])
+                @include('partials.field', ['name' => 'guardian_phone', 'label' => __('Parent phone'), 'placeholder' => '012 345 678'])
+                @include('partials.field', ['name' => 'guardian_relation', 'label' => __('Relation'), 'options' => ['father' => __('Father'), 'mother' => __('Mother'), 'guardian' => __('Guardian')], 'icon' => 'heart-handshake'])
+            </fieldset>
+            <div class="sm:col-span-2 @unless ($editing) hidden @endunless" data-parent-list>
+                <div class="space-y-2" data-parent-rows></div>
+                <template data-parent-row>
+                    <div class="rounded-box border-base-300 flex items-center gap-3 border p-2.5">
+                        <span class="bg-primary/10 text-primary grid size-8 shrink-0 place-items-center rounded-full"><i data-lucide="user" class="size-4"></i></span>
+                        <div class="min-w-0 grow">
+                            <div class="truncate text-sm font-medium" data-name></div>
+                            <div class="text-xs opacity-60" data-info></div>
+                        </div>
+                        <span class="badge badge-sm badge-soft badge-success shrink-0" data-tg>Telegram ✓</span>
+                        <span class="badge badge-sm badge-soft badge-ghost shrink-0" data-sms>SMS</span>
+                    </div>
+                </template>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs opacity-60">{{ __('Parents are added and changed on the student page.') }}</p>
+                    <a href="{{ $editing ? old('_action') : '#' }}" class="btn btn-sm btn-soft btn-primary" data-parent-page>
+                        <i data-lucide="users" class="size-4"></i>{{ __('Manage parents') }}
+                    </a>
+                </div>
             </div>
 
             <div class="modal-action sm:col-span-2">
@@ -192,6 +212,28 @@
         };
         status.addEventListener('change', showNote);
 
+        // Parents: Add → type one parent; Edit (the button sends "_parents") → the list, nothing to type
+        const parentNew = form.querySelector('[data-parent-new]');
+        const parentList = form.querySelector('[data-parent-list]');
+        const showParents = (v) => {
+            const editing = Array.isArray(v._parents);
+            parentNew.disabled = editing;   // a disabled fieldset is not sent
+            parentNew.hidden = editing;
+            parentList.classList.toggle('hidden', !editing);
+            if (!editing) return;
+            const rows = parentList.querySelector('[data-parent-rows]');
+            const tpl = parentList.querySelector('[data-parent-row]');
+            rows.replaceChildren(...v._parents.map((p) => {
+                const row = tpl.content.firstElementChild.cloneNode(true);
+                row.querySelector('[data-name]').textContent = p.name;
+                row.querySelector('[data-info]').textContent = [p.relation, p.phone].filter(Boolean).join(' · ');
+                row.querySelector(p.telegram ? '[data-sms]' : '[data-tg]').remove();
+                return row;
+            }));
+            parentList.querySelector('[data-parent-page]').href = v._page;
+            window.drawIcons?.();
+        };
+
         // Edit / Add opened: fill the extra parts from the button's values
         form.addEventListener('dialog:fill', (e) => {
             const v = e.detail || {};
@@ -201,9 +243,7 @@
             showPhoto(saved.photo);
             readDob();
             showNote();
-            form.querySelectorAll('[data-telegram]').forEach((b) => {
-                b.classList.toggle('hidden', v._telegram === undefined || v._telegram === null || String(v._telegram) !== (b.dataset.telegram === 'yes' ? 'true' : 'false'));
-            });
+            showParents(v);
         });
 
         readDob();
