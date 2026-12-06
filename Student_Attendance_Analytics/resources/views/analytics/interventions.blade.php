@@ -10,85 +10,69 @@
     // Written out in full so Tailwind finds these classes
     $riskDot = ['critical' => 'bg-error', 'high' => 'bg-warning', 'medium' => 'bg-info'];
     $resultBadge = ['improved' => 'badge-success', 'none' => 'badge-ghost', 'declined' => 'badge-error'];
-    $resultText = ['improved' => 'text-success', 'none' => 'opacity-70', 'declined' => 'text-error'];
     $resultLabel = ['improved' => __('Improved'), 'none' => __('No clear change'), 'declined' => __('Declined')];
-    $formOpen = $openForm || ($errors->any() && old('_modal') === 'intervention-form');
+    $formOpen = $openForm || session('duplicate') || ($errors->any() && old('_modal') === 'intervention-form');
     $closeOpen = $errors->any() && old('_modal') === 'close-form';
     $signed = fn (?float $n) => $n === null ? '—' : ($n > 0 ? '+' : ($n < 0 ? '−' : '')).number_format(abs($n), 1);
 @endphp
 
 @section('content')
-    {{-- The loop the school follows --}}
-    <ul class="steps steps-horizontal w-full text-xs">
-        <li class="step step-primary">{{ __('Detect') }}</li>
-        <li class="step step-primary">{{ __('Act') }}</li>
-        <li class="step step-primary">{{ __('Measure') }}</li>
-        <li class="step step-primary">{{ __('Evaluate') }}</li>
-        <li class="step">{{ __('Improve') }}</li>
-    </ul>
-
-    <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <a href="{{ route('interventions', ['status' => 'open']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
-            <div class="stat">
-                <div class="stat-figure" style="--chip: var(--color-warning)"><i data-lucide="circle-dot"></i></div>
-                <div class="stat-title">{{ __('Open') }}</div>
-                <div class="stat-value">{{ $counts['open'] }}</div>
-                <div class="stat-desc">{{ __('waiting for the follow-up day') }}</div>
-            </div>
-        </a>
-        <a href="{{ route('interventions', ['status' => 'due']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
+    {{-- Two numbers: the work to do now, and whether the follow-ups help --}}
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <a href="{{ route('interventions', ['tab' => 'due']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
             <div class="stat">
                 <div class="stat-figure" style="--chip: var(--color-error)"><i data-lucide="calendar-clock"></i></div>
-                <div class="stat-title">{{ __('Follow-up due') }}</div>
+                <div class="stat-title">{{ __('To measure now') }}</div>
                 <div @class(['stat-value', 'text-error' => $counts['due'] > 0])>{{ $counts['due'] }}</div>
-                <div class="stat-desc">{{ __('measure the result now') }}</div>
+                <div class="stat-desc">{{ __('the follow-up day has come') }}</div>
             </div>
         </a>
-        <div class="stats bg-base-100 border-base-300 border">
+        <a href="{{ route('interventions', ['tab' => 'done']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
             <div class="stat">
                 <div class="stat-figure" style="--chip: var(--color-success)"><i data-lucide="trending-up"></i></div>
-                <div class="stat-title">{{ __('Improved after action') }}</div>
+                <div class="stat-title">{{ __('It worked') }}</div>
                 <div class="stat-value">{{ $counts['improved'] }} / {{ $counts['closed'] }}</div>
-                <div class="stat-desc">{{ __('of closed follow-ups') }}</div>
+                <div class="stat-desc">
+                    @if ($counts['average'] !== null)
+                        {{ __(':points points on average, before → after', ['points' => $signed($counts['average'])]) }}
+                    @else
+                        {{ __('no measured follow-ups yet') }}
+                    @endif
+                </div>
             </div>
-        </div>
-        <div class="stats bg-base-100 border-base-300 border">
-            <div class="stat">
-                <div class="stat-figure" style="--chip: var(--color-primary)"><i data-lucide="chart-line"></i></div>
-                <div class="stat-title">{{ __('Average change') }}</div>
-                <div class="stat-value">{{ $signed($counts['average']) }}</div>
-                <div class="stat-desc">{{ __('points, before → after') }}</div>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="card bg-base-100 border-base-300 border" data-list>
-        <div class="card-body">
+        <div class="card-body gap-4">
+            {{-- Tabs + add --}}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div role="tablist" class="tabs tabs-box">
+                    @foreach (['due' => __('To measure'), 'waiting' => __('Waiting'), 'done' => __('Done')] as $key => $label)
+                        <a role="tab" href="{{ route('interventions', array_filter([...$filters, 'tab' => $key])) }}"
+                           @class(['tab gap-2', 'tab-active' => $tab === $key])>
+                            {{ $label }}
+                            <span @class(['badge badge-sm', 'badge-error' => $key === 'due' && $tabCounts[$key] > 0, 'badge-ghost' => ! ($key === 'due' && $tabCounts[$key] > 0)])>{{ $tabCounts[$key] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                <button class="btn btn-primary" onclick="document.getElementById('intervention-form').showModal()">
+                    <i data-lucide="plus" class="size-4"></i>{{ __('Add follow-up') }}
+                </button>
+            </div>
+
+            {{-- Search + help --}}
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <form method="GET" action="{{ route('interventions') }}" class="flex flex-wrap gap-2" data-auto-submit>
+                    <input type="hidden" name="tab" value="{{ $tab }}">
                     @isset($filters['student'])<input type="hidden" name="student" value="{{ $filters['student'] }}">@endisset
                     <label class="input w-full sm:w-64">
                         <i data-lucide="search" class="size-4 opacity-50"></i>
                         <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name or student code') }}" />
                     </label>
-                    <select name="status" class="select w-auto" aria-label="{{ __('Status') }}" data-picker data-filter data-icon="circle-dot">
-                        <option value="">{{ __('All statuses') }}</option>
-                        <option value="open" @selected(($filters['status'] ?? '') === 'open')>{{ __('Open') }}</option>
-                        <option value="due" @selected(($filters['status'] ?? '') === 'due')>{{ __('Follow-up due') }}</option>
-                        <option value="closed" @selected(($filters['status'] ?? '') === 'closed')>{{ __('Closed') }}</option>
-                    </select>
-                    <select name="result" class="select w-auto" aria-label="{{ __('Result') }}" data-picker data-filter data-icon="chart-line">
-                        <option value="">{{ __('All results') }}</option>
-                        @foreach ($resultLabel as $key => $label)
-                            <option value="{{ $key }}" @selected(($filters['result'] ?? '') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    @if (array_filter($filters))
-                        <a href="{{ route('interventions') }}" class="btn btn-ghost">{{ __('Clear') }}</a>
-                    @endif
                 </form>
-                <button class="btn btn-primary" onclick="document.getElementById('intervention-form').showModal()">
-                    <i data-lucide="plus" class="size-4"></i>{{ __('Add follow-up') }}
+                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('how-it-works').showModal()">
+                    <i data-lucide="circle-help" class="size-4"></i>{{ __('How it works?') }}
                 </button>
             </div>
 
@@ -104,8 +88,14 @@
 
             @if ($interventions->isEmpty())
                 <div class="py-12 text-center">
-                    <i data-lucide="hand-heart" class="mx-auto size-10 opacity-40"></i>
-                    <p class="mt-2 font-medium">{{ array_filter($filters) ? __('No follow-ups match this filter.') : __('No follow-ups yet.') }}</p>
+                    <i data-lucide="{{ $tab === 'due' ? 'circle-check' : 'hand-heart' }}" class="mx-auto size-10 opacity-40"></i>
+                    <p class="mt-2 font-medium">
+                        @if (! empty($filters['q']))
+                            {{ __('No follow-ups match this search.') }}
+                        @else
+                            {{ ['due' => __('Nothing to measure today.'), 'waiting' => __('No follow-ups waiting.'), 'done' => __('No measured follow-ups yet.')][$tab] }}
+                        @endif
+                    </p>
                     <p class="text-sm opacity-60">{{ __('Start from the At-Risk list: press Follow up next to a student.') }}</p>
                 </div>
             @else
@@ -113,13 +103,18 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>{{ __('Student') }}</th><th>{{ __('Action') }}</th><th>{{ __('Follow-up') }}</th>
-                                <th class="text-right">{{ __('Before → After') }}</th><th>{{ __('Result') }}</th><th>{{ __('Status') }}</th><th></th>
+                                <th>{{ __('Student') }}</th><th>{{ __('Action') }}</th>
+                                <th>{{ $tab === 'done' ? __('Measured on') : __('Check on') }}</th>
+                                <th>{{ __('Result') }}</th><th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($interventions as $item)
-                                @php $state = $item->state(); $result = $item->result(); $s = $item->student; @endphp
+                                @php
+                                    $result = $item->result();
+                                    $s = $item->student;
+                                    $days = $item->follow_up_date ? (int) today()->diffInDays($item->follow_up_date) : null;
+                                @endphp
                                 <tr>
                                     <td>
                                         <a href="{{ route('students.show', $s) }}" class="link link-hover font-medium">{{ $name($s) }}</a>
@@ -133,42 +128,41 @@
                                         @endif
                                     </td>
                                     <td class="whitespace-nowrap">
-                                        {{ $item->follow_up_date?->translatedFormat('j M') ?? '—' }}
-                                    </td>
-                                    <td class="text-right whitespace-nowrap tabular-nums">
-                                        {{ $item->rate_before !== null ? number_format($item->rate_before, 1).'%' : '—' }} →
-                                        {{ $item->rate_after !== null ? number_format($item->rate_after, 1).'%' : '…' }}
-                                    </td>
-                                    <td>
-                                        @if ($result)
-                                            <span class="badge {{ $resultBadge[$result] }} whitespace-nowrap">{{ $resultLabel[$result] }}</span>
-                                            <span class="{{ $resultText[$result] }} text-xs font-semibold">{{ $signed($item->change()) }}</span>
-                                            @if ($item->outcome)
-                                                <div class="mt-1 max-w-xs text-xs opacity-70">{{ $item->outcome }}</div>
-                                            @endif
-                                        @elseif ($state === 'closed')
-                                            <span class="opacity-60">—</span>
+                                        @if ($tab === 'done')
+                                            {{ $item->closed_at?->translatedFormat('j M') ?? '—' }}
                                         @else
-                                            <span class="opacity-60">{{ __('Waiting') }}</span>
+                                            <span @class(['text-error font-medium' => $tab === 'due'])>{{ $item->follow_up_date?->translatedFormat('j M') ?? '—' }}</span>
                                         @endif
                                     </td>
                                     <td>
-                                        @if ($state === 'due')
-                                            <span class="badge badge-soft badge-error whitespace-nowrap">{{ __('Follow-up due') }}</span>
-                                        @elseif ($state === 'open')
-                                            <span class="badge badge-soft badge-warning">{{ __('Open') }}</span>
-                                        @else
-                                            <span class="badge badge-soft">{{ __('Closed') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-right whitespace-nowrap">
-                                        @if ($state !== 'closed')
-                                            <button @class(['btn btn-sm', 'btn-primary' => $state === 'due'])
+                                        @if ($tab === 'due')
+                                            <button class="btn btn-sm btn-primary"
                                                 data-form-dialog="close-form" data-action="{{ route('interventions.close', $item) }}" data-method="POST"
                                                 data-title="{{ __('Measure the result: :name', ['name' => $name($s)]) }}">
                                                 <i data-lucide="ruler" class="size-4"></i>{{ __('Measure') }}
                                             </button>
+                                        @elseif ($tab === 'waiting')
+                                            <span class="text-sm whitespace-nowrap opacity-60">
+                                                {{ $days === null ? __('No date') : trans_choice('in :count day|in :count days', $days) }}
+                                            </span>
+                                        @else
+                                            <div class="flex flex-wrap items-center gap-2 whitespace-nowrap">
+                                                <span class="tabular-nums">
+                                                    {{ $item->rate_before !== null ? number_format($item->rate_before, 1).'%' : '—' }} →
+                                                    {{ $item->rate_after !== null ? number_format($item->rate_after, 1).'%' : '—' }}
+                                                </span>
+                                                @if ($result)
+                                                    <span class="badge badge-sm {{ $resultBadge[$result] }}" title="{{ $resultLabel[$result] }}">
+                                                        {{ ['improved' => '▲', 'declined' => '▼', 'none' => '•'][$result] }} {{ $signed($item->change()) }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            @if ($item->outcome)
+                                                <div class="mt-1 max-w-xs text-xs opacity-70">{{ $item->outcome }}</div>
+                                            @endif
                                         @endif
+                                    </td>
+                                    <td class="text-right">
                                         <button class="btn btn-ghost btn-sm btn-square text-error" aria-label="{{ __('Delete') }}"
                                             data-delete="{{ route('interventions.destroy', $item) }}" data-name="{{ $item->actionLabel() }} · {{ $name($s) }}">
                                             <i data-lucide="trash-2" class="size-4"></i>
@@ -181,13 +175,36 @@
                 </div>
                 {{ $interventions->links('partials.pagination') }}
             @endif
+        </div>
+    </div>
 
-            <div role="alert" class="alert alert-soft alert-info mt-2 text-sm">
+    {{-- How it works: the loop, and how the result is worked out --}}
+    <dialog id="how-it-works" class="modal">
+        <div class="modal-box max-w-2xl">
+            <h3 class="text-lg font-semibold">{{ __('How it works?') }}</h3>
+            <ul class="steps steps-horizontal mt-4 w-full text-xs">
+                <li class="step step-primary">{{ __('Detect') }}</li>
+                <li class="step step-primary">{{ __('Act') }}</li>
+                <li class="step step-primary">{{ __('Measure') }}</li>
+                <li class="step step-primary">{{ __('Evaluate') }}</li>
+                <li class="step">{{ __('Improve') }}</li>
+            </ul>
+            <ol class="mt-4 list-decimal space-y-1 ps-5 text-sm">
+                <li>{{ __('The At-Risk list finds students who miss school.') }}</li>
+                <li>{{ __('You do something (a call, a message, a visit) and add it here as a follow-up.') }}</li>
+                <li>{{ __('About 2 weeks later it moves to “To measure”: press Measure.') }}</li>
+                <li>{{ __('“Done” shows if attendance went up or down after the action.') }}</li>
+            </ol>
+            <div role="alert" class="alert alert-soft alert-info mt-4 text-sm">
                 <i data-lucide="info" class="size-5"></i>
                 <span>{{ __('Before = rate in the 10 school days before the action. After = the 10 school days after. Improved = +5 points or more; Declined = −5 or less. The result shows a change, not proof that the action caused it.') }}</span>
             </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="this.closest('dialog').close()">{{ __('Close') }}</button>
+            </div>
         </div>
-    </div>
+        <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
+    </dialog>
 
     {{-- Add a follow-up --}}
     <dialog id="intervention-form" class="modal" @if ($formOpen) data-reopen @endif>
@@ -196,6 +213,14 @@
             <form method="POST" action="{{ route('interventions.store') }}" class="mt-2 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 @csrf
                 <input type="hidden" name="_modal" value="intervention-form">
+                @if (session('duplicate'))
+                    {{-- The same action is still open for this student: save again only if the user says so --}}
+                    <div role="alert" class="alert alert-warning alert-soft mt-2 text-sm sm:col-span-2">
+                        <i data-lucide="copy" class="size-5"></i>
+                        <span>{{ session('duplicate') }}</span>
+                        <button name="confirm_duplicate" value="1" class="btn btn-sm btn-warning">{{ __('Save anyway') }}</button>
+                    </div>
+                @endif
                 @php $current = (string) old('student_id', $selected?->id ?? ''); @endphp
                 <fieldset class="fieldset sm:col-span-2">
                     <legend class="fieldset-legend">{{ __('Student') }}</legend>

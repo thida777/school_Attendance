@@ -122,22 +122,34 @@ class InterventionsTest extends TestCase
         $this->assertSame('open', $item->refresh()->status);
     }
 
-    public function test_the_page_lists_filters_and_opens_the_form_for_a_student(): void
+    public function test_the_page_has_three_tabs_and_opens_on_the_work_to_do(): void
     {
-        $this->make('meeting', '2026-11-01', '2026-11-15');                      // due
-        $this->make('telegram', '2026-11-18', '2026-12-02');                     // open
-        $this->make('home_visit', '2026-10-01', '2026-10-15', 'closed', 70, 82); // improved +12
+        $this->make('meeting', '2026-11-01', '2026-11-15');                      // to measure
+        $this->make('telegram', '2026-11-18', '2026-12-02');                     // waiting
+        $this->make('home_visit', '2026-10-01', '2026-10-15', 'closed', 70, 82); // done, improved +12
 
         $this->actingAs($this->admin);
         $this->get('/interventions')->assertOk()
-            ->assertSee('Showing 1–3 of 3')->assertSee('1 / 1')->assertSee('+12.0')->assertSee('Follow-up due');
-        $this->get('/interventions?status=due')->assertOk()->assertSee('Showing 1–1 of 1')->assertSee('Measure the result: ');
-        $this->get('/interventions?result=improved')->assertOk()->assertSee('Showing 1–1 of 1')->assertSee('70.0% →');
-        $this->get('/interventions?result=declined')->assertOk()->assertSee('No follow-ups match this filter.');
+            ->assertSee('Showing 1–1 of 1')->assertSee('Measure the result: ')->assertSee('1 / 1')->assertSee('+12.0');
+        $this->get('/interventions?tab=waiting')->assertOk()->assertSee('Showing 1–1 of 1')->assertSee('in 11 days');
+        $this->get('/interventions?tab=done')->assertOk()->assertSee('70.0% →')->assertSee('▲ +12.0');
+        $this->get('/interventions?tab=due&q=nobody-has-this-name')->assertOk()->assertSee('No follow-ups match this search.');
         $this->get('/interventions?student='.$this->student->id.'&add=1')->assertOk()
             ->assertSee('Showing follow-ups for')
             ->assertSee('data-reopen', false);
         $this->get('/students/'.$this->student->id)->assertOk()->assertSee('Home visit')->assertSee('Improved');
+    }
+
+    public function test_the_same_open_action_twice_asks_first(): void
+    {
+        $this->make('phone_call', '2026-11-18', '2026-12-02');
+        $form = ['student_id' => $this->student->id, 'action' => 'phone_call', 'action_date' => '2026-11-21'];
+
+        $this->actingAs($this->admin)->post('/interventions', $form)->assertSessionHas('duplicate');
+        $this->assertSame(1, Intervention::count());
+
+        $this->post('/interventions', [...$form, 'confirm_duplicate' => 1])->assertSessionHas('status');
+        $this->assertSame(2, Intervention::count());
     }
 
     public function test_teachers_cannot_open_interventions(): void

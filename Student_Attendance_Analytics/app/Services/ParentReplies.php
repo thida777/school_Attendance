@@ -158,7 +158,11 @@ class ParentReplies
     private function askForCall(ParentMessage $message): void
     {
         $student = $message->student;
-        $owner = $student->schoolClass->homeroomTeacher ?? User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
+        // A phone call for this student is already waiting: the teacher has the task, no second row
+        if (Intervention::where('student_id', $student->id)->where('action', 'phone_call')->where('status', 'open')->exists()) {
+            return;
+        }
+        $owner =$student->schoolClass->homeroomTeacher ?? User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
 
         Intervention::create([
             'student_id' => $student->id,

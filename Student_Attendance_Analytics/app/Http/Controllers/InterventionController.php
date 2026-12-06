@@ -18,38 +18,39 @@ use Illuminate\View\View;
  */
 class InterventionController extends Controller
 {
+    private const TABS = ['due', 'waiting', 'done'];
+
+    /**
+     * Three tabs: To measure (follow-up day has come), Waiting, Done (measured, with the result).
+     * The page opens on the first tab that has something, so the work to do comes first.
+     */
     public function index(Request $request, RiskAnalyzer $analyzer): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(['open', 'due', 'closed'])],
-            'result' => ['nullable', Rule::in(['improved', 'none', 'declined'])],
+            'tab' => ['nullable', Rule::in(self::TABS)],
             'student' => ['nullable', 'integer'],
         ]);
-        $points = InterventionTracker::CHANGE_POINTS;
 
-        $interventions = Intervention::query()
-            ->with(['student.schoolClass', 'createdBy'])
+        // Search and "one student" apply to every tab (and to the numbers on the tabs)
+        $base = fn () => Intervention::query()
             ->when($filters['student'] ?? null, fn ($q, $id) => $q->where('student_id', $id))
             ->when($filters['q'] ?? null, fn ($q, $search) => $q->whereHas('student', fn ($q) => $q
                 ->where('name_latin', 'like', "%{$search}%")
                 ->orWhere('name_km', 'like', "%{$search}%")
-                ->orWhere('student_code', 'like', "%{$search}%")))
-            ->when($filters['status'] ?? null, fn ($q, $status) => match ($status) {
-                'due' => $q->due(),
-                'open' => $q->waiting(),
-                'closed' => $q->where('status', 'closed'),
-            })
-            ->when($filters['result'] ?? null, fn ($q, $result) => $q->where('status', 'closed')
-                ->whereNotNull('rate_before')->whereNotNull('rate_after')
-                ->whereRaw(match ($result) {
-                    'improved' => 'rate_after - rate_before >= ?',
-                    'declined' => 'rate_after - rate_before <= ?',
-                    'none' => 'abs(rate_after - rate_before) < ?',
-                }, [$result === 'declined' ? -$points : $points]))
-            // Due first (they need action now), then open, then closed; newest first in each
-            ->orderByRaw("case when status = 'closed' then 2 when follow_up_date <= ? then 0 else 1 end", [today()->toDateString()])
-            ->orderByDesc('action_date')
+                ->orWhere('student_code', 'like', "%{$search}%")));
+        $inTab = fn ($q, string $tab) => match ($tab) {
+            'due' => $q->due(),
+            'waiting' => $q->waiting(),
+            'done' => $q->where('status', 'closed'),
+        };
+        $tabCounts = collect(self::TABS)->mapWithKeys(fn ($t) => [$t => $inTab($base(), $t)->count()]);
+        $tab = $filters['tab'] ?? $tabCounts->filter()->keys()->first() ?? 'due';
+
+        $interventions = $inTab($base(), $tab)
+            ->with(['student.schoolClass', 'createdBy'])
+            ->when($tab === 'waiting', fn ($q) => $q->orderByRaw('follow_up_date is null')->orderBy('follow_up_date'))
+            ->when($tab !== 'waiting', fn ($q) => $q->orderByDesc($tab === 'done' ? 'closed_at' : 'follow_up_date'))
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -61,8 +62,9 @@ class InterventionController extends Controller
         return view('analytics.interventions', [
             'interventions' => $interventions,
             'filters' => $filters,
+            'tab' => $tab,
+            'tabCounts' => $tabCounts,
             'counts' => [
-                'open' => Intervention::waiting()->count(),
                 'due' => Intervention::due()->count(),
                 'closed' => $closed->count(),
                 'improved' => $closed->filter(fn ($i) => $i->result() === 'improved')->count(),
@@ -84,6 +86,14 @@ class InterventionController extends Controller
             'follow_up_date' => ['nullable', 'date', 'after:action_date'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        // The same action for the same student is still waiting: measure that one first, no double rows
+        $same = Intervention::where('student_id', $data['student_id'])->where('action', $data['action'])->where('status', 'open')->first();
+        if ($same && ! $request->boolean('confirm_duplicate')) {
+            return back()->withInput()->with('duplicate', __('This student already has an open “:action” from :date. Save another one anyway?', [
+                'action' => $same->actionLabel(), 'date' => $same->action_date->translatedFormat('j M'),
+            ]));
+        }
 
         Intervention::create([
             ...$data,

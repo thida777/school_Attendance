@@ -76,12 +76,14 @@ class ParentMessageController extends Controller
             $messenger->greeting($guardian).$data['body'], $request->user()));
 
         // Sending a message is an action: record it as a follow-up, so the result can be measured later
-        if ($request->boolean('follow_up')) {
-            $channel = $sent->first()->channel;
+        // (not twice: a message sent again while the same follow-up is still open adds no new row)
+        $action = $sent->first()->channel === 'telegram' ? 'telegram' : 'sms';
+        $alreadyOpen = Intervention::where('student_id', $student->id)->where('action', $action)->where('status', 'open')->exists();
+        if ($request->boolean('follow_up') && ! $alreadyOpen) {
             Intervention::create([
                 'student_id' => $student->id,
                 'created_by' => $request->user()->id,
-                'action' => $channel === 'telegram' ? 'telegram' : 'sms',
+                'action' => $action,
                 'notes' => __('Message sent from the system.'),
                 'action_date' => today(),
                 'follow_up_date' => ($d = today()->addDays(14))->isSunday() ? $d->addDay() : $d,
