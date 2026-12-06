@@ -835,5 +835,6 @@
     "About 2 weeks later it moves to “To measure”: press Measure.": "ប្រហែល ២ សប្តាហ៍ក្រោយ វាផ្លាស់ទៅ «ត្រូវវាស់»៖ ចុច «វាស់លទ្ធផល»។",
     "“Done” shows if attendance went up or down after the action.": "«រួចរាល់» បង្ហាញថា វត្តមានឡើង ឬចុះ ក្រោយសកម្មភាព។",
     "This student already has an open “:action” from :date. Save another one anyway?": "សិស្សនេះមាន «:action» កំពុងបើកតាំងពី :date រួចហើយ។ នៅតែរក្សាទុកមួយទៀតឬ?",
-    "Save anyway": "នៅតែរក្សាទុក"
+    "Save anyway": "នៅតែរក្សាទុក",
+    "Follow-ups helped in :improved of :total measured cases.": "ការតាមដានបានជួយ :improved ក្នុងចំណោម :total ករណីដែលបានវាស់។"
 }

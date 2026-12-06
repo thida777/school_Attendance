@@ -65,10 +65,8 @@ class InterventionController extends Controller
             'tab' => $tab,
             'tabCounts' => $tabCounts,
             'counts' => [
-                'due' => Intervention::due()->count(),
                 'closed' => $closed->count(),
                 'improved' => $closed->filter(fn ($i) => $i->result() === 'improved')->count(),
-                'average' => $closed->isEmpty() ? null : round($closed->avg(fn ($i) => $i->change()), 1),
             ],
             'students' => $students,
             'risks' => $analyzer->forStudents($students->pluck('id')),

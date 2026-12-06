@@ -17,36 +17,27 @@
 @endphp
 
 @section('content')
-    {{-- Two numbers: the work to do now, and whether the follow-ups help --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <a href="{{ route('interventions', ['tab' => 'due']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
-            <div class="stat">
-                <div class="stat-figure" style="--chip: var(--color-error)"><i data-lucide="calendar-clock"></i></div>
-                <div class="stat-title">{{ __('To measure now') }}</div>
-                <div @class(['stat-value', 'text-error' => $counts['due'] > 0])>{{ $counts['due'] }}</div>
-                <div class="stat-desc">{{ __('the follow-up day has come') }}</div>
-            </div>
-        </a>
-        <a href="{{ route('interventions', ['tab' => 'done']) }}" class="stats bg-base-100 border-base-300 border transition hover:shadow-md">
-            <div class="stat">
-                <div class="stat-figure" style="--chip: var(--color-success)"><i data-lucide="trending-up"></i></div>
-                <div class="stat-title">{{ __('It worked') }}</div>
-                <div class="stat-value">{{ $counts['improved'] }} / {{ $counts['closed'] }}</div>
-                <div class="stat-desc">
-                    @if ($counts['average'] !== null)
-                        {{ __(':points points on average, before → after', ['points' => $signed($counts['average'])]) }}
-                    @else
-                        {{ __('no measured follow-ups yet') }}
-                    @endif
-                </div>
-            </div>
-        </a>
-    </div>
-
     <div class="card bg-base-100 border-base-300 border" data-list>
         <div class="card-body gap-4">
-            {{-- Tabs + add --}}
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            {{-- One line: do the follow-ups help? (+ how it works) --}}
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <p class="flex items-center gap-2">
+                    <i data-lucide="trending-up" class="text-success size-4"></i>
+                    @if ($counts['closed'] > 0)
+                        <span>{!! __('Follow-ups helped in :improved of :total measured cases.', [
+                            'improved' => '<b class="text-success">'.$counts['improved'].'</b>', 'total' => '<b>'.$counts['closed'].'</b>',
+                        ]) !!}</span>
+                    @else
+                        <span class="opacity-60">{{ __('no measured follow-ups yet') }}</span>
+                    @endif
+                </p>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('how-it-works').showModal()">
+                    <i data-lucide="circle-help" class="size-4"></i>{{ __('How it works?') }}
+                </button>
+            </div>
+
+            {{-- One toolbar: tabs, search, add --}}
+            <div class="flex flex-wrap items-center gap-3">
                 <div role="tablist" class="tabs tabs-box">
                     @foreach (['due' => __('To measure'), 'waiting' => __('Waiting'), 'done' => __('Done')] as $key => $label)
                         <a role="tab" href="{{ route('interventions', array_filter([...$filters, 'tab' => $key])) }}"
@@ -56,23 +47,16 @@
                         </a>
                     @endforeach
                 </div>
-                <button class="btn btn-primary" onclick="document.getElementById('intervention-form').showModal()">
-                    <i data-lucide="plus" class="size-4"></i>{{ __('Add follow-up') }}
-                </button>
-            </div>
-
-            {{-- Search + help --}}
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <form method="GET" action="{{ route('interventions') }}" class="flex flex-wrap gap-2" data-auto-submit>
+                <form method="GET" action="{{ route('interventions') }}" class="w-full sm:w-auto" data-auto-submit>
                     <input type="hidden" name="tab" value="{{ $tab }}">
                     @isset($filters['student'])<input type="hidden" name="student" value="{{ $filters['student'] }}">@endisset
-                    <label class="input w-full sm:w-64">
+                    <label class="input w-full sm:w-60">
                         <i data-lucide="search" class="size-4 opacity-50"></i>
                         <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search name or student code') }}" />
                     </label>
                 </form>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('how-it-works').showModal()">
-                    <i data-lucide="circle-help" class="size-4"></i>{{ __('How it works?') }}
+                <button class="btn btn-primary sm:ms-auto" onclick="document.getElementById('intervention-form').showModal()">
+                    <i data-lucide="plus" class="size-4"></i>{{ __('Add follow-up') }}
                 </button>
             </div>
 
@@ -117,8 +101,13 @@
                                 @endphp
                                 <tr>
                                     <td>
-                                        <a href="{{ route('students.show', $s) }}" class="link link-hover font-medium">{{ $name($s) }}</a>
-                                        <div class="text-xs opacity-60">{{ $s->schoolClass->name }}</div>
+                                        <div class="flex items-center gap-3">
+                                            @include('partials.student-avatar', ['student' => $s, 'size' => 'size-9', 'text' => 'text-xs'])
+                                            <div class="min-w-0">
+                                                <a href="{{ route('students.show', $s) }}" class="link link-hover font-medium whitespace-nowrap">{{ $name($s) }}</a>
+                                                <div class="text-xs opacity-60">{{ $s->schoolClass->name }}</div>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td>
                                         <div class="whitespace-nowrap">{{ $item->actionLabel() }}</div>
@@ -163,7 +152,7 @@
                                         @endif
                                     </td>
                                     <td class="text-right">
-                                        <button class="btn btn-ghost btn-sm btn-square text-error" aria-label="{{ __('Delete') }}"
+                                        <button class="btn btn-ghost btn-sm btn-square opacity-40 hover:text-error hover:opacity-100" aria-label="{{ __('Delete') }}" title="{{ __('Delete') }}"
                                             data-delete="{{ route('interventions.destroy', $item) }}" data-name="{{ $item->actionLabel() }} · {{ $name($s) }}">
                                             <i data-lucide="trash-2" class="size-4"></i>
                                         </button>

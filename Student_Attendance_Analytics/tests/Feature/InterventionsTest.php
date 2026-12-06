@@ -130,7 +130,7 @@ class InterventionsTest extends TestCase
 
         $this->actingAs($this->admin);
         $this->get('/interventions')->assertOk()
-            ->assertSee('Showing 1–1 of 1')->assertSee('Measure the result: ')->assertSee('1 / 1')->assertSee('+12.0');
+            ->assertSee('Showing 1–1 of 1')->assertSee('Measure the result: ')->assertSee('Follow-ups helped in');
         $this->get('/interventions?tab=waiting')->assertOk()->assertSee('Showing 1–1 of 1')->assertSee('in 11 days');
         $this->get('/interventions?tab=done')->assertOk()->assertSee('70.0% →')->assertSee('▲ +12.0');
         $this->get('/interventions?tab=due&q=nobody-has-this-name')->assertOk()->assertSee('No follow-ups match this search.');
