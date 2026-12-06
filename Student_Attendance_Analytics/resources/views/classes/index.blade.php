@@ -37,7 +37,6 @@
             ])));
         @endphp
 
-        @php $riskyClasses = $classes->filter(fn ($c) => ($atRisk[$c->id] ?? 0) > 0)->count(); @endphp
 
         {{-- Toolbar: search, sort, Cards / List, grade chips and "at risk only". Everything works in the browser, no reload. --}}
         <div class="card bg-base-100 border-base-300 border" id="class-tools">
@@ -73,12 +72,6 @@
                         </button>
                     @endforeach
                 </div>
-
-                <label class="flex w-fit cursor-pointer items-center gap-2 text-sm">
-                    <input type="checkbox" id="class-risky" class="toggle toggle-sm toggle-error" @disabled($riskyClasses === 0)>
-                    <span>{{ __('Only classes with students at risk') }}</span>
-                    <span class="badge badge-sm badge-soft badge-error">{{ $riskyClasses }}</span>
-                </label>
             </div>
         </div>
 
@@ -232,11 +225,10 @@
         if (!tools) return;
         const search = document.getElementById('class-search');
         const sort = document.getElementById('class-sort');
-        const risky = document.getElementById('class-risky');
         const panels = document.querySelectorAll('[data-view-panel]');
         const flat = document.querySelector('[data-flat-grid]');
         const tbody = document.querySelector('[data-view-panel="list"] tbody');
-        const state = { grade: '', words: '', view: 'cards', sort: 'name', risky: false };
+        const state = { grade: '', words: '', view: 'cards', sort: 'name' };
         try {
             if (localStorage.getItem('classes-view') === 'list') state.view = 'list';
             const saved = localStorage.getItem('classes-sort');
@@ -271,8 +263,7 @@
         const apply = () => {
             document.querySelectorAll('[data-class-item]').forEach((item) => {
                 item.hidden = (state.grade && item.dataset.grade !== state.grade)
-                    || (state.words && !item.dataset.search.includes(state.words))
-                    || (state.risky && item.dataset.risk === '0');
+                    || (state.words && !item.dataset.search.includes(state.words));
             });
             // A grade heading disappears when none of its cards is left (or when the cards are sorted in one grid)
             document.querySelectorAll('[data-grade-group]').forEach((group) => {
@@ -314,10 +305,6 @@
             state.sort = sort.value;
             try { localStorage.setItem('classes-sort', state.sort); } catch {}
             order();
-            apply();
-        });
-        risky.addEventListener('change', () => {
-            state.risky = risky.checked;
             apply();
         });
 

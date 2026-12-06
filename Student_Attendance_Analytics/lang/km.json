@@ -801,7 +801,6 @@
     "Sort: Name": "តម្រៀប៖ ឈ្មោះ",
     "Sort: Lowest attendance first": "តម្រៀប៖ វត្តមានទាបជាងគេមុន",
     "Sort: Most students at risk": "តម្រៀប៖ សិស្សមានហានិភ័យច្រើនជាងគេ",
-    "Only classes with students at risk": "តែថ្នាក់ដែលមានសិស្សមានហានិភ័យ",
     "Everyone starts as Present. Tap ✗ for absent or 📄 for permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុច ✗ = អវត្តមាន, 📄 = ច្បាប់។",
     "Everyone starts as Present. Tap a card once for Absent, twice for Permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុចកាតម្តង = អវត្តមាន, ចុចពីរដង = ច្បាប់។",
     "Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.": "អត្រា = វត្តមាន ÷ កំណត់ត្រាទាំងអស់ (វត្តមាន + អវត្តមាន + ច្បាប់)។ មានហានិភ័យ = ខ្ពស់ ឬធ្ងន់ធ្ងរ ថ្ងៃនេះ។"
