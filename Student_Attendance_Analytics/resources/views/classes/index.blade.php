@@ -37,29 +37,48 @@
             ])));
         @endphp
 
-        {{-- Grade tabs, search and Cards / List switch. Everything filters in the browser, no reload. --}}
-        <div class="flex flex-wrap items-center gap-3" id="class-tools">
-            <div role="tablist" class="tabs tabs-box tabs-sm" aria-label="{{ __('Grade') }}">
-                <button type="button" role="tab" class="tab tab-active gap-1.5" aria-selected="true" data-grade="">
-                    {{ __('All') }}<span class="badge badge-sm badge-neutral">{{ $classes->count() }}</span>
-                </button>
-                @foreach ($byGrade as $grade => $group)
-                    <button type="button" role="tab" class="tab gap-1.5" aria-selected="false" data-grade="{{ $grade }}">
-                        {{ __('Grade :grade', ['grade' => $grade]) }}<span class="badge badge-sm badge-ghost">{{ $group->count() }}</span>
+        @php $riskyClasses = $classes->filter(fn ($c) => ($atRisk[$c->id] ?? 0) > 0)->count(); @endphp
+
+        {{-- Toolbar: search, sort, Cards / List, grade chips and "at risk only". Everything works in the browser, no reload. --}}
+        <div class="card bg-base-100 border-base-300 border" id="class-tools">
+            <div class="card-body gap-3 p-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="input min-w-0 grow basis-60">
+                        <i data-lucide="search" class="size-4 opacity-50"></i>
+                        <input type="search" id="class-search" placeholder="{{ __('Search class, room or teacher') }}" aria-label="{{ __('Search class, room or teacher') }}">
+                    </label>
+                    <select id="class-sort" class="select w-auto" aria-label="{{ __('Sort') }}" data-picker data-icon="arrow-up-down">
+                        <option value="name">{{ __('Sort: Name') }}</option>
+                        <option value="rate">{{ __('Sort: Lowest attendance first') }}</option>
+                        <option value="risk">{{ __('Sort: Most students at risk') }}</option>
+                    </select>
+                    <div class="join" role="group" aria-label="{{ __('View') }}">
+                        <button type="button" class="btn btn-square join-item btn-active" data-view="cards" aria-pressed="true" title="{{ __('Show as cards') }}" aria-label="{{ __('Show as cards') }}">
+                            <i data-lucide="layout-grid" class="size-4"></i>
+                        </button>
+                        <button type="button" class="btn btn-square join-item" data-view="list" aria-pressed="false" title="{{ __('Show as list') }}" aria-label="{{ __('Show as list') }}">
+                            <i data-lucide="list" class="size-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Grade chips: one line; on a phone they scroll sideways --}}
+                <div class="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="{{ __('Grade') }}">
+                    <button type="button" role="tab" class="btn btn-sm shrink-0 rounded-full" aria-selected="true" data-grade="">
+                        {{ __('All') }}<span class="badge badge-sm" data-chip-count>{{ $classes->count() }}</span>
                     </button>
-                @endforeach
-            </div>
-            <label class="input w-full sm:w-72">
-                <i data-lucide="search" class="size-4 opacity-50"></i>
-                <input type="search" id="class-search" placeholder="{{ __('Search class, room or teacher') }}" aria-label="{{ __('Search class, room or teacher') }}">
-            </label>
-            <div class="join ms-auto" role="group" aria-label="{{ __('View') }}">
-                <button type="button" class="btn btn-sm join-item btn-active" data-view="cards" aria-pressed="true" title="{{ __('Show as cards') }}">
-                    <i data-lucide="layout-grid" class="size-4"></i>{{ __('Cards') }}
-                </button>
-                <button type="button" class="btn btn-sm join-item" data-view="list" aria-pressed="false" title="{{ __('Show as list') }}">
-                    <i data-lucide="list" class="size-4"></i>{{ __('List') }}
-                </button>
+                    @foreach ($byGrade as $grade => $group)
+                        <button type="button" role="tab" class="btn btn-sm shrink-0 rounded-full" aria-selected="false" data-grade="{{ $grade }}">
+                            {{ __('Grade :grade', ['grade' => $grade]) }}<span class="badge badge-sm" data-chip-count>{{ $group->count() }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                <label class="flex w-fit cursor-pointer items-center gap-2 text-sm">
+                    <input type="checkbox" id="class-risky" class="toggle toggle-sm toggle-error" @disabled($riskyClasses === 0)>
+                    <span>{{ __('Only classes with students at risk') }}</span>
+                    <span class="badge badge-sm badge-soft badge-error">{{ $riskyClasses }}</span>
+                </label>
             </div>
         </div>
 
@@ -71,10 +90,11 @@
                         <i data-lucide="layers" class="size-4"></i>{{ __('Grade :grade', ['grade' => $grade]) }}
                         <span class="badge badge-sm badge-ghost">{{ $group->count() }}</span>
                     </h2>
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-grade-grid>
                         @foreach ($group as $class)
                             @php $rate = Risk::rate($class->records_present, $class->records_total); @endphp
-                            <div class="card bg-base-100 border-base-300 border" data-class-item data-grade="{{ $class->grade }}" data-search="{{ $searchText($class) }}">
+                            <div class="card bg-base-100 border-base-300 border" data-class-item data-grade="{{ $class->grade }}" data-search="{{ $searchText($class) }}"
+                                data-order="{{ $loop->parent->index * 1000 + $loop->index }}" data-rate="{{ $rate ?? '' }}" data-risk="{{ $atRisk[$class->id] ?? 0 }}">
                                 <div class="card-body">
                                     <div>
                                         <h3 class="card-title">{{ $class->name }}</h3>
@@ -102,6 +122,8 @@
                     </div>
                 </section>
             @endforeach
+            {{-- Sorted by attendance or by risk: all the cards in one grid, without the grade headings --}}
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-flat-grid hidden></div>
         </div>
 
         {{-- List view: one row per class, to see and compare many classes at once --}}
@@ -127,7 +149,8 @@
                                 $risky = $atRisk[$class->id] ?? 0;
                                 $textColour = ['success' => 'text-success', 'warning' => 'text-warning', 'error' => 'text-error'][Risk::tone($rate)] ?? '';
                             @endphp
-                            <tr data-class-item data-grade="{{ $class->grade }}" data-search="{{ $searchText($class) }}">
+                            <tr data-class-item data-grade="{{ $class->grade }}" data-search="{{ $searchText($class) }}"
+                                data-order="{{ $loop->index }}" data-rate="{{ $rate ?? '' }}" data-risk="{{ $risky }}">
                                 <td>
                                     <a href="{{ route('students.index', ['class' => $class->id]) }}" class="font-semibold hover:underline">{{ $class->name }}</a>
                                 </td>
@@ -202,33 +225,69 @@
 
 @push('scripts')
 <script>
-    // Classes: grade tabs + search filter the cards and the list; the Cards / List choice is remembered in the browser
+    // Classes: search, sort, grade chips and "at risk only" filter the cards and the list.
+    // The view (Cards / List) and the sort are remembered in the browser.
     (() => {
         const tools = document.getElementById('class-tools');
         if (!tools) return;
         const search = document.getElementById('class-search');
+        const sort = document.getElementById('class-sort');
+        const risky = document.getElementById('class-risky');
         const panels = document.querySelectorAll('[data-view-panel]');
-        const state = { grade: '', words: '', view: 'cards' };
-        try { if (localStorage.getItem('classes-view') === 'list') state.view = 'list'; } catch {}
+        const flat = document.querySelector('[data-flat-grid]');
+        const tbody = document.querySelector('[data-view-panel="list"] tbody');
+        const state = { grade: '', words: '', view: 'cards', sort: 'name', risky: false };
+        try {
+            if (localStorage.getItem('classes-view') === 'list') state.view = 'list';
+            const saved = localStorage.getItem('classes-sort');
+            if (['name', 'rate', 'risk'].includes(saved)) state.sort = saved;
+        } catch {}
+        sort.value = state.sort;
+        sort.dispatchEvent(new Event('change'));
+
+        const cards = [...document.querySelectorAll('[data-view-panel="cards"] [data-class-item]')];
+        const rows = [...tbody.querySelectorAll('[data-class-item]')];
+        const home = new Map(cards.map((card) => [card, card.parentElement])); // the grade grid of each card
+        const rate = (el) => (el.dataset.rate === '' ? 1000 : Number(el.dataset.rate)); // no attendance yet: last
+        const compare = {
+            name: (a, b) => a.dataset.order - b.dataset.order,
+            rate: (a, b) => rate(a) - rate(b) || a.dataset.order - b.dataset.order,
+            risk: (a, b) => b.dataset.risk - a.dataset.risk || rate(a) - rate(b) || a.dataset.order - b.dataset.order,
+        };
+
+        const order = () => {
+            const by = compare[state.sort];
+            rows.sort(by).forEach((row) => tbody.appendChild(row));
+            if (state.sort === 'name') {
+                // Back under the grade headings, in name order
+                cards.sort(by).forEach((card) => home.get(card).appendChild(card));
+                flat.hidden = true;
+            } else {
+                cards.sort(by).forEach((card) => flat.appendChild(card));
+                flat.hidden = false;
+            }
+        };
 
         const apply = () => {
             document.querySelectorAll('[data-class-item]').forEach((item) => {
                 item.hidden = (state.grade && item.dataset.grade !== state.grade)
-                    || (state.words && !item.dataset.search.includes(state.words));
+                    || (state.words && !item.dataset.search.includes(state.words))
+                    || (state.risky && item.dataset.risk === '0');
             });
-            // A grade heading disappears when none of its cards is left
+            // A grade heading disappears when none of its cards is left (or when the cards are sorted in one grid)
             document.querySelectorAll('[data-grade-group]').forEach((group) => {
-                group.hidden = !group.querySelector('[data-class-item]:not([hidden])');
+                group.hidden = state.sort !== 'name' || !group.querySelector('[data-class-item]:not([hidden])');
             });
             panels.forEach((panel) => (panel.hidden = panel.dataset.viewPanel !== state.view));
             const shown = document.querySelector(`[data-view-panel="${state.view}"] [data-class-item]:not([hidden])`);
             document.getElementById('class-empty').hidden = !!shown;
             if (!shown) panels.forEach((panel) => (panel.hidden = true));
 
-            tools.querySelectorAll('[data-grade]').forEach((tab) => {
-                const on = tab.dataset.grade === state.grade;
-                tab.classList.toggle('tab-active', on);
-                tab.setAttribute('aria-selected', on);
+            tools.querySelectorAll('[data-grade]').forEach((chip) => {
+                const on = chip.dataset.grade === state.grade;
+                chip.classList.toggle('btn-primary', on);
+                chip.setAttribute('aria-selected', on);
+                chip.querySelector('[data-chip-count]').classList.toggle('badge-ghost', !on);
             });
             tools.querySelectorAll('[data-view]').forEach((btn) => {
                 const on = btn.dataset.view === state.view;
@@ -238,20 +297,31 @@
         };
 
         tools.addEventListener('click', (e) => {
-            const tab = e.target.closest('[data-grade]');
+            const chip = e.target.closest('[data-grade]');
             const view = e.target.closest('[data-view]');
-            if (tab) state.grade = tab.dataset.grade;
+            if (chip) state.grade = chip.dataset.grade;
             if (view) {
                 state.view = view.dataset.view;
                 try { localStorage.setItem('classes-view', state.view); } catch {}
             }
-            if (tab || view) apply();
+            if (chip || view) apply();
         });
         search.addEventListener('input', () => {
             state.words = search.value.trim().toLowerCase();
             apply();
         });
+        sort.addEventListener('change', () => {
+            state.sort = sort.value;
+            try { localStorage.setItem('classes-sort', state.sort); } catch {}
+            order();
+            apply();
+        });
+        risky.addEventListener('change', () => {
+            state.risky = risky.checked;
+            apply();
+        });
 
+        order();
         apply();
     })();
 </script>
