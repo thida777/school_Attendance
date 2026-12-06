@@ -77,6 +77,16 @@ class ParentReplies
             return ['done' => true, 'popup' => "បានទទួលរួចហើយ៖ {$emoji} {$km} / Already received: {$en}", 'thanks' => null];
         }
 
+        // The same alert went to the other parents too (father and mother): the first answer counts for the
+        // student, so a second parent does not change the reason or open a second phone call
+        if ($other = $this->answeredByOtherParent($message)) {
+            [$emoji, $km, $en] = ParentMessage::REPLIES[$other->reply];
+            $relation = $message->student->guardians()->whereKey($other->guardian_id)->first()?->pivot->relation ?? 'guardian';
+            [$whoKm, $whoEn] = ['father' => ['ឪពុក', 'father'], 'mother' => ['ម្តាយ', 'mother']][$relation] ?? ['អាណាព្យាបាល', 'guardian'];
+
+            return ['done' => true, 'popup' => "បានឆ្លើយរួចហើយដោយ{$whoKm}៖ {$emoji} {$km} / Already answered by the {$whoEn}: {$en}", 'thanks' => null];
+        }
+
         $reply = $m[2];
         DB::transaction(function () use ($message, $reply) {
             $message->update(['reply' => $reply, 'replied_at' => now()]);
@@ -95,6 +105,18 @@ class ParentReplies
             : "អរគុណ! សាលាបានកត់ត្រាមូលហេតុ «{$km}» សម្រាប់ការអវត្តមានរបស់ {$student->name_km}។\n\nThank you! The school has noted the reason \"{$en}\" for {$student->name_latin}'s absence.";
 
         return ['done' => true, 'popup' => "{$emoji} {$km} ✓", 'thanks' => $thanks];
+    }
+
+    /** The same alert sent to another parent of the student (made at the same moment) that already has an answer. */
+    private function answeredByOtherParent(ParentMessage $message): ?ParentMessage
+    {
+        return ParentMessage::where('student_id', $message->student_id)
+            ->where('type', 'absence_alert')
+            ->whereKeyNot($message->id)
+            ->whereNotNull('reply')
+            ->whereBetween('created_at', [$message->created_at->copy()->subMinutes(10), $message->created_at->copy()->addMinutes(10)])
+            ->orderBy('replied_at')
+            ->first();
     }
 
     /** The reason goes on the absences of the streak the alert was about; reasons already given are kept. */

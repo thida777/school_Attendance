@@ -43,6 +43,10 @@ class GuardianController extends Controller
             'total' => Guardian::count(),
             'onTelegram' => $onTelegram,
             'telegramLive' => app(Telegram::class)->isLive(),
+            // "+ Add another parent" on a student's page: the form opens with this child already chosen
+            'addFor' => $request->filled('add_for') ? Student::with('guardians')->find($request->integer('add_for')) : null,
+            // The phone of a new parent already exists: the form offers to add the children to that parent
+            'existingParent' => session('existing_parent') ? Guardian::find(session('existing_parent')) : null,
         ]);
     }
 
@@ -104,6 +108,15 @@ class GuardianController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // The parent is already in the system (e.g. a second child joins the school): offer to add the
+        // children to that parent, instead of only saying "this phone is taken"
+        $phone = preg_replace('/\D/', '', (string) $request->input('phone'));
+        if ($phone !== '' && $existing = Guardian::where('phone', $phone)->first()) {
+            return back()->withInput()
+                ->withErrors(['phone' => __('This phone already belongs to :name.', ['name' => $existing->name])])
+                ->with('existing_parent', $existing->id);
+        }
+
         $data = $this->validated($request);
 
         $guardian = DB::transaction(function () use ($data) {
@@ -155,6 +168,23 @@ class GuardianController extends Controller
         $parent->delete();
 
         return back()->with('status', __('Parent deleted.'));
+    }
+
+    /** Add children to a parent who is already in the system (the other children stay). */
+    public function link(Request $request, Guardian $parent): RedirectResponse
+    {
+        $data = $request->validate([
+            'student_ids' => ['required', 'array', 'min:1', 'max:10'],
+            'student_ids.*' => ['integer', 'distinct', 'exists:students,id'],
+            'relation' => ['required', Rule::in(['father', 'mother', 'guardian'])],
+        ], ['student_ids.required' => __('Choose at least one child.')]);
+
+        // Only children not linked yet are added: a child already linked keeps the relation it has
+        $new = collect($data['student_ids'])->diff($parent->students()->pluck('students.id'));
+        $parent->students()->attach($new->mapWithKeys(fn ($id) => [$id => ['relation' => $data['relation']]])->all());
+
+        return redirect()->route('parents.index', ['q' => $parent->phone])
+            ->with('status', __('Children added to :name.', ['name' => $parent->name]));
     }
 
     /** Remove one child from a parent. */

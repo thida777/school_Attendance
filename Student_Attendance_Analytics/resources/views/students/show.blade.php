@@ -5,7 +5,6 @@
 @php
     use App\Support\Risk;
     $km = app()->getLocale() === 'km';
-    $guardian = $student->guardians->first();
     $dayNames = [1 => __('Monday'), 2 => __('Tuesday'), 3 => __('Wednesday'), 4 => __('Thursday'), 5 => __('Friday'), 6 => __('Saturday')];
     $reasonLabels = [
         'not_given' => __('Not given'), 'sick' => __('Sick'), 'family_matter' => __('Family matter'),
@@ -68,12 +67,40 @@
                 </div>
                 <ul class="mt-4 w-full space-y-3 text-left text-sm">
                     <li class="flex justify-between gap-2"><span class="opacity-60">{{ __('Date of birth') }}</span><span class="font-medium">{{ $student->date_of_birth?->translatedFormat('j M Y') ?? '—' }}</span></li>
-                    <li class="flex justify-between gap-2"><span class="opacity-60">{{ __('Parent') }}</span><span class="font-medium">{{ $guardian?->name ?? '—' }}</span></li>
-                    <li class="flex justify-between gap-2"><span class="opacity-60">{{ __('Parent phone') }}</span>
-                        <span class="font-medium">@if ($guardian)<a class="link link-hover" href="tel:{{ $guardian->phone }}">{{ trim(chunk_split($guardian->phone, 3, ' ')) }}</a>@else — @endif</span></li>
-                    <li class="flex justify-between gap-2"><span class="opacity-60">{{ __('Messages') }}</span>
-                        <span class="font-medium">{{ $guardian ? ($guardian->telegram_chat_id ? 'Telegram' : 'SMS') : '—' }}</span></li>
                 </ul>
+
+                {{-- Every parent of the student (father, mother, guardian): all of them get the absence alerts --}}
+                <div class="mt-4 w-full text-left">
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold">{{ __('Parents') }} <span class="badge badge-sm badge-ghost">{{ $student->guardians->count() }}</span></span>
+                        <a href="{{ route('parents.index', ['add_for' => $student->id]) }}" class="btn btn-ghost btn-xs text-primary">
+                            <i data-lucide="user-plus" class="size-3.5"></i>{{ __('Add another parent') }}
+                        </a>
+                    </div>
+                    @forelse ($student->guardians as $parent)
+                        <div class="rounded-box border-base-300 mb-2 flex items-center gap-3 border p-2.5">
+                            <span class="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-full"><i data-lucide="user" class="size-4"></i></span>
+                            <div class="min-w-0 grow">
+                                <div class="truncate text-sm font-medium">{{ $km && $parent->name_km ? $parent->name_km : $parent->name }}</div>
+                                <div class="text-xs opacity-60">
+                                    {{ ['father' => __('Father'), 'mother' => __('Mother'), 'guardian' => __('Guardian')][$parent->pivot->relation] ?? '' }}
+                                    · <a class="link link-hover" href="tel:{{ $parent->phone }}">{{ trim(chunk_split($parent->phone, 3, ' ')) }}</a>
+                                </div>
+                            </div>
+                            @if ($parent->telegram_chat_id)
+                                <span class="badge badge-sm badge-soft badge-success shrink-0 gap-1"><i data-lucide="send" class="size-3"></i>Telegram ✓</span>
+                            @else
+                                <a href="{{ route('parents.invites', ['parent' => $parent->id]) }}" target="_blank" class="btn btn-xs btn-soft btn-primary shrink-0" title="{{ __('Invite to Telegram') }}">
+                                    <i data-lucide="qr-code" class="size-3.5"></i>{{ __('Invite') }}
+                                </a>
+                            @endif
+                        </div>
+                    @empty
+                        <div role="alert" class="alert alert-warning alert-soft text-sm">
+                            <i data-lucide="triangle-alert" class="size-4"></i>{{ __('No parent yet: absence alerts reach nobody.') }}
+                        </div>
+                    @endforelse
+                </div>
                 <div class="card-actions mt-4 w-full">
                     <button class="btn grow" data-form-dialog="student-form"
                         data-action="{{ route('students.update', $student) }}" data-method="PUT"
@@ -295,10 +322,17 @@
         <dialog id="message-form" class="modal">
             <div class="modal-box max-w-xl">
                 <h3 class="text-lg font-semibold">{{ __('Message parent') }}</h3>
-                <p class="mt-1 text-sm opacity-70">
-                    {{ __('To') }}: {{ $guardian->name }} ·
-                    {{ $guardian->telegram_chat_id ? 'Telegram' : 'SMS '.$guardian->phone }}
-                </p>
+                {{-- Every parent gets it, each one with their own name in the greeting --}}
+                <div class="mt-2 text-sm">
+                    <span class="opacity-70">{{ __('To') }}:</span>
+                    @foreach ($student->guardians as $parent)
+                        <span class="badge badge-soft me-1 mt-1 gap-1">
+                            <i data-lucide="{{ $parent->telegram_chat_id ? 'send' : 'message-square' }}" class="size-3"></i>
+                            {{ $parent->name }} ({{ ['father' => __('Father'), 'mother' => __('Mother'), 'guardian' => __('Guardian')][$parent->pivot->relation] ?? '' }})
+                        </span>
+                    @endforeach
+                    <p class="mt-2 text-xs opacity-60">{{ __('Each message starts with «សួស្តី» and the parent\'s own name.') }}</p>
+                </div>
                 <form method="POST" action="{{ route('messages.store', $student) }}" class="mt-3">
                     @csrf
                     <fieldset class="fieldset">

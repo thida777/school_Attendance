@@ -126,8 +126,17 @@ class ParentMessenger
             .School::signature();
     }
 
-    /** Starting text for a message the admin writes by hand: the attendance this month. */
-    public function summaryText(Student $student, Guardian $guardian): string
+    /**
+     * The first line of a message the admin writes by hand, with this parent's own name.
+     * A student can have several parents: each one gets the same text after their own greeting.
+     */
+    public function greeting(Guardian $guardian): string
+    {
+        return 'សួស្តី '.($guardian->name_km ?: $guardian->name)."! / Hello {$guardian->name},\n\n";
+    }
+
+    /** Starting text for a message the admin writes by hand: the attendance this month (the greeting is added for each parent). */
+    public function summaryText(Student $student): string
     {
         [$teacher, $teacherKm, $phone] = $this->contact($student);
         $month = $student->attendanceRecords()
@@ -136,10 +145,9 @@ class ParentMessenger
         $absent = $month->where('status', '!=', 'present')->count(); // missed: absent or with permission
         $rate = Risk::rate($month->count() - $absent, $month->count()) ?? '—';
 
-        return 'សួស្តី '.($guardian->name_km ?: $guardian->name)."!\n"
-            ."ខែនេះ {$student->name_km} ថ្នាក់ {$student->schoolClass->name} មានវត្តមាន {$rate}% (អវត្តមាន {$absent} ម៉ោង)។ "
+        return "ខែនេះ {$student->name_km} ថ្នាក់ {$student->schoolClass->name} មានវត្តមាន {$rate}% (អវត្តមាន {$absent} ម៉ោង)។ "
             ."សូមជួយលើកទឹកចិត្តកូនឲ្យមករៀនទៀងទាត់។ ចង់សួរព័ត៌មាន សូមទាក់ទងគ្រូបន្ទុកថ្នាក់ {$teacherKm} {$phone}។\n\n"
-            ."Hello {$guardian->name}, this month {$student->name_latin} ({$student->schoolClass->name}) has an attendance rate of {$rate}% "
+            ."This month {$student->name_latin} ({$student->schoolClass->name}) has an attendance rate of {$rate}% "
             ."({$absent} lessons missed). Please help your child come to school every day. For questions, contact the homeroom teacher {$teacher}, {$phone}.\n\n"
             .School::signature();
     }

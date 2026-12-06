@@ -44,7 +44,7 @@ class SchoolSettingsTest extends TestCase
         $this->assertSame('— វិទ្យាល័យថ្ងៃរះ / Sunrise High School', School::signature());
 
         $student = \App\Models\Student::with(['guardians', 'schoolClass.homeroomTeacher'])->firstOrFail();
-        $text = app(ParentMessenger::class)->summaryText($student, $student->guardians->first());
+        $text = app(ParentMessenger::class)->summaryText($student);
         $this->assertStringEndsWith('— វិទ្យាល័យថ្ងៃរះ / Sunrise High School', $text);
 
         auth()->logout();

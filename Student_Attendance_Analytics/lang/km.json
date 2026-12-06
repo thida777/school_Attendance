@@ -803,5 +803,13 @@
     "Sort: Most students at risk": "តម្រៀប៖ សិស្សមានហានិភ័យច្រើនជាងគេ",
     "Everyone starts as Present. Tap ✗ for absent or 📄 for permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុច ✗ = អវត្តមាន, 📄 = ច្បាប់។",
     "Everyone starts as Present. Tap a card once for Absent, twice for Permission.": "សិស្សទាំងអស់ចាប់ផ្តើមជា «មានវត្តមាន»។ ចុចកាតម្តង = អវត្តមាន, ចុចពីរដង = ច្បាប់។",
-    "Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.": "អត្រា = វត្តមាន ÷ កំណត់ត្រាទាំងអស់ (វត្តមាន + អវត្តមាន + ច្បាប់)។ មានហានិភ័យ = ខ្ពស់ ឬធ្ងន់ធ្ងរ ថ្ងៃនេះ។"
+    "Rate = present ÷ all records (present + absent + permission). At risk = High or Critical today.": "អត្រា = វត្តមាន ÷ កំណត់ត្រាទាំងអស់ (វត្តមាន + អវត្តមាន + ច្បាប់)។ មានហានិភ័យ = ខ្ពស់ ឬធ្ងន់ធ្ងរ ថ្ងៃនេះ។",
+    "This phone already belongs to :name.": "លេខទូរស័ព្ទនេះជារបស់ :name រួចហើយ។",
+    ":name is already in the system (:phone).": ":name មានក្នុងប្រព័ន្ធរួចហើយ (:phone)។",
+    "Add the chosen children to this parent instead of making a new one.": "បន្ថែមកូនដែលបានជ្រើស ទៅឪពុកម្តាយនេះ ជំនួសឲ្យការបង្កើតថ្មី។",
+    "Add the children to :name": "បន្ថែមកូនទៅ :name",
+    "Children added to :name.": "បានបន្ថែមកូនទៅ :name ហើយ។",
+    "Add another parent": "បន្ថែមឪពុកម្តាយម្នាក់ទៀត",
+    "No parent yet: absence alerts reach nobody.": "មិនទាន់មានឪពុកម្តាយទេ៖ សារជូនដំណឹងអវត្តមាន មិនទៅដល់នរណាម្នាក់ឡើយ។",
+    "Each message starts with «សួស្តី» and the parent's own name.": "សារនីមួយៗចាប់ផ្តើមដោយ «សួស្តី» និងឈ្មោះរបស់ឪពុកម្តាយម្នាក់ៗ។"
 }

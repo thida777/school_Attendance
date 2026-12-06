@@ -90,6 +90,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/parents/{parent}/telegram-qr', [GuardianController::class, 'reconnect'])->middleware('throttle:20,1')->name('parents.telegram-qr');
         Route::resource('parents', GuardianController::class)->only($crud);
         Route::delete('/parents/{parent}/students/{student}', [GuardianController::class, 'unlink'])->name('parents.unlink');
+        // The phone of a new parent already exists: add the children to that parent instead of making a copy
+        Route::post('/parents/{parent}/students', [GuardianController::class, 'link'])->name('parents.link');
         // Copy a class's subjects and teachers to other classes (e.g. a whole grade at the start of the year)
         Route::post('/assignments/copy', [TeachingAssignmentController::class, 'copy'])->name('assignments.copy');
         Route::resource('assignments', TeachingAssignmentController::class)->only($crud);

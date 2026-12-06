@@ -82,7 +82,7 @@
                                     <td>{{ $student->schoolClass->name }}</td>
                                     <td>
                                         @if ($guardian)
-                                            <div>{{ $guardian->name }}</div>
+                                            <div>{{ $guardian->name }}@if ($student->guardians->count() > 1) <span class="badge badge-xs badge-ghost" title="{{ $student->guardians->skip(1)->pluck('name')->join(', ') }}">+{{ $student->guardians->count() - 1 }}</span>@endif</div>
                                             <div class="flex items-center gap-1 text-xs opacity-60">
                                                 <i data-lucide="{{ $guardian->telegram_chat_id ? 'send' : 'message-square' }}" class="size-3"></i>
                                                 {{ $guardian->telegram_chat_id ? 'Telegram' : 'SMS' }} · {{ $guardian->phone }}

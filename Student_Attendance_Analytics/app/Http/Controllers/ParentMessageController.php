@@ -71,7 +71,9 @@ class ParentMessageController extends Controller
             return back()->with('error', __('This student has no parent yet. Add a parent first.'));
         }
 
-        $sent = $student->guardians->map(fn ($guardian) => $messenger->send($student, $guardian, 'manual', $data['body'], $request->user()));
+        // Every parent gets the same text after a greeting with their own name
+        $sent = $student->guardians->map(fn ($guardian) => $messenger->send($student, $guardian, 'manual',
+            $messenger->greeting($guardian).$data['body'], $request->user()));
 
         // Sending a message is an action: record it as a follow-up, so the result can be measured later
         if ($request->boolean('follow_up')) {

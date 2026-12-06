@@ -207,6 +207,19 @@
                 @include('partials.field', ['name' => 'name_km', 'label' => __('Name (Khmer)'), 'placeholder' => 'សុខ ចន្ថា', 'required' => false])
                 @include('partials.field', ['name' => 'name', 'label' => __('Name (Latin)'), 'placeholder' => 'Sok Chantha'])
                 @include('partials.field', ['name' => 'phone', 'label' => __('Phone (for absence alerts)'), 'placeholder' => '012 111 222'])
+                @if ($existingParent)
+                    {{-- This parent is already in the system: add the chosen children to them (no copy of the parent) --}}
+                    <div role="alert" class="alert alert-info alert-soft items-start sm:col-span-2">
+                        <i data-lucide="user-check" class="mt-0.5 size-5"></i>
+                        <div class="grow">
+                            <p class="font-medium">{{ __(':name is already in the system (:phone).', ['name' => $existingParent->name, 'phone' => trim(chunk_split($existingParent->phone, 3, ' '))]) }}</p>
+                            <p class="text-sm opacity-80">{{ __('Add the chosen children to this parent instead of making a new one.') }}</p>
+                            <button type="submit" form="link-existing" class="btn btn-sm btn-primary mt-2">
+                                <i data-lucide="link" class="size-4"></i>{{ __('Add the children to :name', ['name' => $existingParent->name]) }}
+                            </button>
+                        </div>
+                    </div>
+                @endif
 
                 {!! $section('users', __('Children')) !!}
                 {{-- Children: type to find a student; each one chosen becomes a chip (several at once) --}}
@@ -250,6 +263,25 @@
         </div>
         <form method="dialog" class="modal-backdrop"><button>{{ __('Close') }}</button></form>
     </dialog>
+
+    @if ($existingParent)
+        {{-- Sent by the button in the box above: the children and the relation that were chosen --}}
+        <form method="POST" action="{{ route('parents.link', $existingParent) }}" id="link-existing" class="hidden">
+            @csrf
+            @foreach ($oldChildren as $id)
+                <input type="hidden" name="student_ids[]" value="{{ $id }}">
+            @endforeach
+            <input type="hidden" name="relation" value="{{ $relation }}">
+        </form>
+    @endif
+
+    @if ($addFor && ! $errors->any())
+        {{-- "+ Add another parent" from a student's page: open the form with this child chosen (Mother if a father is there) --}}
+        <button type="button" class="hidden" data-add-for-auto data-form-dialog="parent-form" data-action="{{ route('parents.store') }}" data-method="POST"
+            data-title="{{ __('Add parent') }}"
+            data-values="{{ json_encode(['student_ids' => [$addFor->id], 'relation' => $addFor->guardians->contains('pivot.relation', 'father') ? 'mother' : 'father']) }}"></button>
+        <script>window.addEventListener('load', () => document.querySelector('[data-add-for-auto]')?.click());</script>
+    @endif
 
     {{-- Manage Telegram connection (parent already on Telegram): one action, a new QR code for 10 minutes --}}
     <dialog id="manage-telegram" class="modal">

@@ -95,8 +95,8 @@ class StudentController extends Controller
             'interventions' => $student->interventions()->with('createdBy')->latest('action_date')->get(),
             'classes' => SchoolClass::orderBy('name')->get(),
             // "Message parent": the starting text (attendance this month), and the last messages
-            'messageText' => ($guardian = $student->guardians->first())
-                ? app(ParentMessenger::class)->summaryText($student->loadMissing('schoolClass.homeroomTeacher'), $guardian)
+            'messageText' => $student->guardians->isNotEmpty()
+                ? app(ParentMessenger::class)->summaryText($student->loadMissing('schoolClass.homeroomTeacher'))
                 : null,
             'messages' => $student->parentMessages()->latest('id')->take(3)->get(),
         ]);
