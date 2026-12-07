@@ -34,19 +34,26 @@ class StudentResource extends JsonResource
                 'risk' => $this->resource->offsetExists('risk_level') ? $this->risk_level : Risk::level($rate),
             ]),
             $this->mergeWhen($this->relationLoaded('guardians'), fn () => [
-                'parent' => $guardian ? [
-                    'name' => $guardian->name,
-                    'phone' => $guardian->phone,
-                    'relation' => $guardian->pivot->relation,
-                    'channel' => $guardian->preferredChannel(),
-                    // Not on Telegram yet: the parent's one-time invite, shown as a QR code in the app
-                    'invite_link' => $guardian->telegram_chat_id ? null : $guardian->telegramInviteLink(),
-                ] : null,
+                // The first parent (kept for app v1.5 and older) and every parent (app v1.6: father, mother, ...)
+                'parent' => $guardian ? $this->parentInfo($guardian) : null,
+                'parents' => $this->guardians->map(fn ($g) => $this->parentInfo($g))->values()->all(),
             ]),
             $this->mergeWhen(isset($this->mark), fn () => [
                 'status' => $this->mark['status'],
                 'absence_reason' => $this->mark['absence_reason'],
             ]),
+        ];
+    }
+
+    /** One parent for the app: contact, Telegram or SMS, and the QR invite when not on Telegram yet. */
+    private function parentInfo($guardian): array
+    {
+        return [
+            'name' => $guardian->name,
+            'phone' => $guardian->phone,
+            'relation' => $guardian->pivot->relation,
+            'channel' => $guardian->preferredChannel(),
+            'invite_link' => $guardian->telegram_chat_id ? null : $guardian->telegramInviteLink(),
         ];
     }
 }

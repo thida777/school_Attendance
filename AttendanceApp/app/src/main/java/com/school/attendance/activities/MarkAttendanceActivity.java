@@ -256,7 +256,14 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         btnFilterAbsent.setText(getString(R.string.filter_absent, absent));
         btnFilterPermission.setText(getString(R.string.filter_permission, permission));
         // The Permission filter only appears when someone has permission (or while it is the chosen filter)
-        btnFilterPermission.setVisibility(permission > 0 || Student.PERMISSION.equals(filter) ? View.VISIBLE : View.GONE);
+        boolean fourChips = permission > 0 || Student.PERMISSION.equals(filter);
+        btnFilterPermission.setVisibility(fourChips ? View.VISIBLE : View.GONE);
+        // With 4 chips there is no room for the words: "Mark all present" shows only its ✓✓ icon (long press = its name)
+        MaterialButton allPresent = findViewById(R.id.btnAllPresent);
+        allPresent.setText(fourChips ? "" : getString(R.string.mark_all_present));
+        allPresent.setIconPadding(fourChips ? 0 : (int) (8 * getResources().getDisplayMetrics().density));
+        allPresent.setContentDescription(getString(R.string.mark_all_present));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(allPresent, getString(R.string.mark_all_present));
         txtBottomSummary.setText(absent + permission == 0 ? getString(R.string.all_present_bar)
                 : permission == 0 ? getString(R.string.summary_bar, present, absent)
                 : getString(R.string.summary_bar_permission, present, absent, permission));
@@ -353,9 +360,10 @@ public class MarkAttendanceActivity extends AppCompatActivity {
         ((TextView) view.findViewById(R.id.txtText)).setText(R.string.submit_note);
         view.findViewById(R.id.statsRow).setVisibility(View.VISIBLE);
         ((TextView) view.findViewById(R.id.txtPresent)).setText(String.valueOf(students.size() - absent - permission));
-        // The sheet has two boxes: "Absent" counts everyone away; with permission it says so
-        ((TextView) view.findViewById(R.id.txtAbsent)).setText(permission == 0 ? String.valueOf(absent)
-                : absent + " + " + permission + " " + getString(R.string.permission));
+        // Present, Absent, and a third box for Permission when someone has it
+        ((TextView) view.findViewById(R.id.txtAbsent)).setText(String.valueOf(absent));
+        ((TextView) view.findViewById(R.id.txtPermission)).setText(String.valueOf(permission));
+        view.findViewById(R.id.boxPermission).setVisibility(permission > 0 ? View.VISIBLE : View.GONE);
         ((Button) view.findViewById(R.id.btnCancel)).setText(R.string.cancel);
         ((Button) view.findViewById(R.id.btnConfirm)).setText(R.string.submit);
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> sheet.dismiss());

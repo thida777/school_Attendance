@@ -45,6 +45,9 @@ public class Student {
 
     private Parent parent;
 
+    /** Every parent (website from 6 Dec 2026). Older servers send only "parent". */
+    private java.util.List<Parent> parents;
+
     /** Signed link to the student's photo (works until the end of tomorrow), or null: then the initials are shown. */
     @SerializedName("photo_url")
     private String photoUrl;
@@ -59,6 +62,12 @@ public class Student {
     public Double getAttendanceRate() { return attendanceRate; }
     public String getRisk() { return risk; }
     public Parent getParent() { return parent; }
+
+    /** All parents; falls back to the one "parent" when the server does not send the list. */
+    public java.util.List<Parent> getParents() {
+        if (parents != null && !parents.isEmpty()) return parents;
+        return parent == null ? java.util.Collections.emptyList() : java.util.Collections.singletonList(parent);
+    }
     public String getPhotoUrl() { return photoUrl; }
 
     /** The name in the app's language (Khmer name when the app is in Khmer). */

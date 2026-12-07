@@ -207,30 +207,34 @@ public class ClassDetailActivity extends AppCompatActivity {
             rate.setTextColor(Ui.rateColor(this, s.getAttendanceRate()));
             Ui.showRisk(row.findViewById(R.id.txtRisk), s.getRisk());
 
-            Parent parent = s.getParent();
-            TextView parentLine = row.findViewById(R.id.txtParent);
-            View call = row.findViewById(R.id.btnCall);
-            if (parent != null && parent.getPhone() != null) {
-                parentLine.setText(getString(R.string.parent_line, parent.getName() + " · " + parent.getPhoneFormatted()));
-                // Opens the phone app with the number filled in (no permission needed; the teacher presses Call)
-                call.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + parent.getPhone()))));
-            } else {
-                parentLine.setVisibility(View.GONE);
-                call.setVisibility(View.GONE);
-            }
+            // Every parent (father, mother, guardian) on its own line, each with call and Telegram
+            LinearLayout parentList = row.findViewById(R.id.parentList);
+            for (Parent parent : s.getParents()) {
+                View line = inflater.inflate(R.layout.item_parent_line, parentList, false);
+                String relation = Ui.relationText(this, parent.getRelation());
+                ((TextView) line.findViewById(R.id.txtParentName)).setText(
+                        relation.isEmpty() ? parent.getName() : relation + " · " + parent.getName());
+                ((TextView) line.findViewById(R.id.txtParentPhone)).setText(parent.getPhoneFormatted());
 
-            // Telegram: ✓ when the parent gets messages there; otherwise a QR invite to show at a parents' meeting
-            TextView telegram = row.findViewById(R.id.txtTelegram);
-            View qr = row.findViewById(R.id.btnQr);
-            if (parent != null) {
-                telegram.setVisibility(View.VISIBLE);
+                // Opens the phone app with the number filled in (no permission needed; the teacher presses Call)
+                View call = line.findViewById(R.id.btnCall);
+                if (parent.getPhone() != null) {
+                    call.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + parent.getPhone()))));
+                } else {
+                    call.setVisibility(View.GONE);
+                }
+
+                // Telegram: ✓ when the parent gets messages there; otherwise a QR invite to show at a parents' meeting
+                TextView telegram = line.findViewById(R.id.txtTelegram);
                 telegram.setText(parent.onTelegram() ? R.string.telegram_linked : R.string.telegram_not_yet);
                 telegram.setTextColor(ContextCompat.getColor(this, parent.onTelegram() ? R.color.present_text : R.color.text_muted));
                 telegram.setBackgroundResource(parent.onTelegram() ? R.drawable.bg_chip_present : R.drawable.bg_chip_grey);
                 if (!parent.onTelegram() && parent.getInviteLink() != null) {
+                    View qr = line.findViewById(R.id.btnQr);
                     qr.setVisibility(View.VISIBLE);
                     qr.setOnClickListener(v -> Ui.showTelegramQr(this, parent.getName(), parent.getInviteLink()));
                 }
+                parentList.addView(line);
             }
             if (!s.isActive()) row.setAlpha(0.55f);
             list.addView(row);

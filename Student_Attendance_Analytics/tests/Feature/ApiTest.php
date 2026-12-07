@@ -86,7 +86,7 @@ class ApiTest extends TestCase
             ->assertJsonStructure(['data' => [['id', 'name', 'is_homeroom', 'students', 'attendance_rate', 'subjects']]]);
 
         $this->getJson("/api/v1/classes/{$this->slot->school_class_id}/students", $headers)->assertOk()
-            ->assertJsonStructure(['data' => [['id', 'student_code', 'name_latin', 'name_km', 'attendance_rate', 'risk', 'parent' => ['name', 'phone', 'channel']]]]);
+            ->assertJsonStructure(['data' => [['id', 'student_code', 'name_latin', 'name_km', 'attendance_rate', 'risk', 'parent' => ['name', 'phone', 'channel'], 'parents' => [['name', 'phone', 'relation', 'channel']]]]]);
     }
 
     public function test_the_full_attendance_flow_roster_submit_history_correct(): void
